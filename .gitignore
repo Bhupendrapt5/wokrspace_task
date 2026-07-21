@@ -46,3 +46,12 @@ app.*.map.json
 
 # Widget Preview related
 .widget_preview/
+
+# Generated code (build_runner: freezed, json_serializable, injectable, hive)
+*.freezed.dart
+*.g.dart
+injection.config.dart
+
+# Firebase config (environment-specific, not committed — see README for setup)
+**/google-services.json
+**/GoogleService-Info.plist
