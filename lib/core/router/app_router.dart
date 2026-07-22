@@ -1,4 +1,6 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
+import 'package:team_workspace/core/di/injection.dart';
 import 'package:team_workspace/core/router/go_router_refresh_stream.dart';
 import 'package:team_workspace/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:team_workspace/features/auth/presentation/bloc/auth_state.dart';
@@ -6,7 +8,9 @@ import 'package:team_workspace/features/auth/presentation/pages/auth_page.dart';
 import 'package:team_workspace/features/auth/presentation/pages/splash_page.dart';
 import 'package:team_workspace/features/auth/presentation/widgets/login_form.dart';
 import 'package:team_workspace/features/auth/presentation/widgets/signup_form.dart';
-import 'package:team_workspace/features/home/presentation/pages/home_page.dart';
+import 'package:team_workspace/features/task/presentation/bloc/task_list_bloc.dart';
+import 'package:team_workspace/features/task/presentation/bloc/task_list_event.dart';
+import 'package:team_workspace/features/task/presentation/pages/dashboard_page.dart';
 
 abstract class AppRoutes {
   static const String splash = '/splash';
@@ -49,7 +53,11 @@ GoRouter buildAppRouter(AuthBloc authBloc) => GoRouter(
     ),
     GoRoute(
       path: AppRoutes.home,
-      builder: (context, state) => const HomePage(),
+      builder: (context, state) => BlocProvider(
+        create: (_) =>
+            getIt<TaskListBloc>()..add(const TaskListEvent.started()),
+        child: const DashboardPage(),
+      ),
     ),
   ],
 );

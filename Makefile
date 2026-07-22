@@ -43,4 +43,4 @@ clean: ## flutter clean
 run: ## flutter run
 	flutter run
 
-ci: get analyze test ## Local rehearsal of CI (§9): get -> analyze -> test
+ci: get analyze test

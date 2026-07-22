@@ -1,0 +1,72 @@
+import 'dart:convert';
+import 'dart:math';
+
+import 'package:flutter/services.dart' show rootBundle;
+import 'package:injectable/injectable.dart';
+
+import 'package:team_workspace/core/pagination/paginated_result.dart';
+import 'package:team_workspace/core/result/failure.dart';
+import 'package:team_workspace/core/result/result.dart';
+import 'package:team_workspace/features/task/data/datasources/task_remote_data_source.dart';
+import 'package:team_workspace/features/task/data/models/task_model.dart';
+
+@LazySingleton(as: TaskRemoteDataSource)
+class LocalJsonTaskRemoteDataSourceImpl implements TaskRemoteDataSource {
+  LocalJsonTaskRemoteDataSourceImpl() : _random = Random();
+
+  static const _assetPath = 'assets/mock/tasks.json';
+  static const _simulatedDelay = Duration(milliseconds: 600);
+  static const _simulatedErrorRate = 0.15;
+
+  final Random _random;
+  List<TaskModel>? _cachedTasks;
+
+  @override
+  FutureResult<PaginatedResult<TaskModel>> getTasks({
+    required int page,
+    required int pageSize,
+  }) async {
+    try {
+      await Future<void>.delayed(_simulatedDelay);
+
+      if (_random.nextDouble() < _simulatedErrorRate) {
+        return const Result.failure(
+          Failure.network('Unable to reach the server. Please try again.'),
+        );
+      }
+
+      final tasks = await _loadTasks();
+      final start = (page - 1) * pageSize;
+      if (start >= tasks.length) {
+        return const Result.success(
+          PaginatedResult(items: [], hasReachedMax: true),
+        );
+      }
+
+      final end = min(start + pageSize, tasks.length);
+      return Result.success(
+        PaginatedResult(
+          items: tasks.sublist(start, end),
+          hasReachedMax: end >= tasks.length,
+        ),
+      );
+    } on FormatException {
+      return const Result.failure(Failure.server('Malformed task data.'));
+    }
+  }
+
+  Future<List<TaskModel>> _loadTasks() async {
+    final cached = _cachedTasks;
+    if (cached != null) {
+      return cached;
+    }
+
+    final raw = await rootBundle.loadString(_assetPath);
+    final decoded = jsonDecode(raw) as List<dynamic>;
+    final tasks = decoded
+        .map((e) => TaskModel.fromJson(e as Map<String, dynamic>))
+        .toList();
+    _cachedTasks = tasks;
+    return tasks;
+  }
+}
