@@ -57,7 +57,9 @@ class LocalJsonTaskRemoteDataSourceImpl implements TaskRemoteDataSource {
 
   Future<List<TaskModel>> _loadTasks() async {
     final cached = _cachedTasks;
-    if (cached != null) return cached;
+    if (cached != null) {
+      return cached;
+    }
 
     final raw = await rootBundle.loadString(_assetPath);
     final decoded = jsonDecode(raw) as List<dynamic>;
