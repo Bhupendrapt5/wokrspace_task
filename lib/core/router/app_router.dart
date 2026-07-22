@@ -1,0 +1,55 @@
+import 'package:go_router/go_router.dart';
+import 'package:team_workspace/core/router/go_router_refresh_stream.dart';
+import 'package:team_workspace/features/auth/presentation/bloc/auth_bloc.dart';
+import 'package:team_workspace/features/auth/presentation/bloc/auth_state.dart';
+import 'package:team_workspace/features/auth/presentation/pages/auth_page.dart';
+import 'package:team_workspace/features/auth/presentation/pages/splash_page.dart';
+import 'package:team_workspace/features/auth/presentation/widgets/login_form.dart';
+import 'package:team_workspace/features/auth/presentation/widgets/signup_form.dart';
+import 'package:team_workspace/features/home/presentation/pages/home_page.dart';
+
+abstract class AppRoutes {
+  static const String splash = '/splash';
+  static const String login = '/login';
+  static const String signUp = '/signup';
+  static const String home = '/home';
+}
+
+GoRouter buildAppRouter(AuthBloc authBloc) => GoRouter(
+  initialLocation: AppRoutes.splash,
+  refreshListenable: GoRouterRefreshStream(authBloc.stream),
+  redirect: (context, state) {
+    final isOnAuthPage =
+        state.matchedLocation == AppRoutes.login ||
+        state.matchedLocation == AppRoutes.signUp;
+
+    return switch (authBloc.state) {
+      AuthInitial() => null,
+      AuthLoading() => null,
+      AuthError() => null,
+      AuthAuthenticated() =>
+        state.matchedLocation == AppRoutes.home ? null : AppRoutes.home,
+      AuthUnauthenticated() => isOnAuthPage ? null : AppRoutes.login,
+    };
+  },
+  routes: [
+    GoRoute(
+      path: AppRoutes.splash,
+      builder: (context, state) => const SplashPage(),
+    ),
+    GoRoute(
+      path: AppRoutes.login,
+      builder: (context, state) =>
+          const AuthPage(title: 'Log In', child: LoginForm()),
+    ),
+    GoRoute(
+      path: AppRoutes.signUp,
+      builder: (context, state) =>
+          const AuthPage(title: 'Sign Up', child: SignUpForm()),
+    ),
+    GoRoute(
+      path: AppRoutes.home,
+      builder: (context, state) => const HomePage(),
+    ),
+  ],
+);

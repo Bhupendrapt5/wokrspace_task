@@ -1,7 +1,7 @@
 import 'package:team_workspace/core/result/result.dart';
 
 abstract class UseCase<T, Params> {
-  Future<Result<T>> call(Params params);
+  FutureResult<T> call(Params params);
 }
 
 /// Marker type for use cases that don't require input parameters.
