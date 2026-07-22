@@ -1,0 +1,165 @@
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:injectable/injectable.dart';
+
+import 'package:team_workspace/core/result/result.dart';
+import 'package:team_workspace/features/task/domain/entities/task.dart';
+import 'package:team_workspace/features/task/domain/usecases/get_tasks.dart';
+import 'package:team_workspace/features/task/domain/usecases/get_tasks_params.dart';
+import 'package:team_workspace/features/task/presentation/bloc/task_list_event.dart';
+import 'package:team_workspace/features/task/presentation/bloc/task_list_state.dart';
+
+enum _PendingOperation { nextPage, refresh }
+
+@injectable
+class TaskListBloc extends Bloc<TaskListEvent, TaskListState> {
+  TaskListBloc({required this._getTasks})
+    : super(const TaskListState.initial()) {
+    on<TaskListStarted>(_onStarted);
+    on<TaskListRefreshRequested>(_onRefreshRequested);
+    on<TaskListNextPageRequested>(_onNextPageRequested);
+    on<TaskListRetryRequested>(_onRetryRequested);
+  }
+
+  static const _pageSize = 10;
+
+  final GetTasks _getTasks;
+  _PendingOperation? _lastFailedOperation;
+
+  Future<void> _onStarted(
+    TaskListStarted event,
+    Emitter<TaskListState> emit,
+  ) async {
+    if (state is TaskListLoaded) {
+      return;
+    }
+    emit(const TaskListState.loading());
+    await _fetchFirstPage(emit);
+  }
+
+  Future<void> _onRefreshRequested(
+    TaskListRefreshRequested event,
+    Emitter<TaskListState> emit,
+  ) async {
+    final loaded = state;
+    final baseTasks = loaded is TaskListLoaded ? loaded.tasks : const <Task>[];
+    final baseHasReachedMax = loaded is TaskListLoaded && loaded.hasReachedMax;
+
+    emit(
+      TaskListState.loaded(
+        tasks: baseTasks,
+        hasReachedMax: baseHasReachedMax,
+        isRefreshing: true,
+      ),
+    );
+
+    final result = await _getTasks(
+      const GetTasksParams(page: 1, pageSize: _pageSize),
+    );
+
+    switch (result) {
+      case Success(:final data):
+        _lastFailedOperation = null;
+        emit(
+          TaskListState.loaded(
+            tasks: data.items,
+            hasReachedMax: data.hasReachedMax,
+          ),
+        );
+      case ResultFailure(:final failure):
+        _lastFailedOperation = _PendingOperation.refresh;
+        emit(
+          TaskListState.loaded(
+            tasks: baseTasks,
+            hasReachedMax: baseHasReachedMax,
+            backgroundError: failure.message,
+          ),
+        );
+    }
+  }
+
+  Future<void> _onNextPageRequested(
+    TaskListNextPageRequested event,
+    Emitter<TaskListState> emit,
+  ) async {
+    final loaded = state;
+    if (loaded is! TaskListLoaded ||
+        loaded.hasReachedMax ||
+        loaded.isLoadingMore ||
+        loaded.isRefreshing) {
+      return;
+    }
+
+    emit(loaded.copyWith(isLoadingMore: true, backgroundError: null));
+
+    final nextPage = (loaded.tasks.length ~/ _pageSize) + 1;
+    final result = await _getTasks(
+      GetTasksParams(page: nextPage, pageSize: _pageSize),
+    );
+
+    final latest = state;
+    if (latest is! TaskListLoaded) {
+      return;
+    }
+
+    switch (result) {
+      case Success(:final data):
+        _lastFailedOperation = null;
+        emit(
+          latest.copyWith(
+            tasks: [...latest.tasks, ...data.items],
+            hasReachedMax: data.hasReachedMax,
+            isLoadingMore: false,
+          ),
+        );
+      case ResultFailure(:final failure):
+        _lastFailedOperation = _PendingOperation.nextPage;
+        emit(
+          latest.copyWith(
+            isLoadingMore: false,
+            backgroundError: failure.message,
+          ),
+        );
+    }
+  }
+
+  Future<void> _onRetryRequested(
+    TaskListRetryRequested event,
+    Emitter<TaskListState> emit,
+  ) async {
+    final current = state;
+    switch (current) {
+      case TaskListError():
+        emit(const TaskListState.loading());
+        await _fetchFirstPage(emit);
+      case TaskListLoaded(:final backgroundError):
+        if (backgroundError == null) {
+          return;
+        }
+        if (_lastFailedOperation == _PendingOperation.refresh) {
+          await _onRefreshRequested(const TaskListRefreshRequested(), emit);
+        } else {
+          await _onNextPageRequested(const TaskListNextPageRequested(), emit);
+        }
+      case TaskListInitial():
+      case TaskListLoading():
+    }
+  }
+
+  Future<void> _fetchFirstPage(Emitter<TaskListState> emit) async {
+    final result = await _getTasks(
+      const GetTasksParams(page: 1, pageSize: _pageSize),
+    );
+    switch (result) {
+      case Success(:final data):
+        _lastFailedOperation = null;
+        emit(
+          TaskListState.loaded(
+            tasks: data.items,
+            hasReachedMax: data.hasReachedMax,
+          ),
+        );
+      case ResultFailure(:final failure):
+        emit(TaskListState.error(failure.message));
+    }
+  }
+}
