@@ -49,40 +49,45 @@ class _LoginFormState extends State<LoginForm> {
     },
     builder: (context, state) {
       final isLoading = state is AuthLoading;
-      return Form(
-        key: _formKey,
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            AuthTextField(
-              controller: _emailController,
-              labelText: 'Email',
-              keyboardType: TextInputType.emailAddress,
-              validator: validateEmail,
-            ),
-            const SizedBox(height: 16),
-            AuthTextField(
-              controller: _passwordController,
-              labelText: 'Password',
-              obscureText: true,
-              validator: validatePassword,
-            ),
-            const SizedBox(height: 24),
-            FilledButton(
-              onPressed: isLoading ? null : _submit,
-              child: isLoading
-                  ? const SizedBox(
-                      height: 16,
-                      width: 16,
-                      child: CircularProgressIndicator(strokeWidth: 2),
-                    )
-                  : const Text('Log in'),
-            ),
-            TextButton(
-              onPressed: () => context.push(AppRoutes.signUp),
-              child: const Text("Don't have an account? Sign up"),
-            ),
-          ],
+      return PopScope(
+        canPop: !isLoading,
+        child: Form(
+          key: _formKey,
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              AuthTextField(
+                controller: _emailController,
+                labelText: 'Email',
+                keyboardType: TextInputType.emailAddress,
+                validator: validateEmail,
+              ),
+              const SizedBox(height: 16),
+              AuthTextField(
+                controller: _passwordController,
+                labelText: 'Password',
+                obscureText: true,
+                validator: validatePassword,
+              ),
+              const SizedBox(height: 24),
+              FilledButton(
+                onPressed: isLoading ? null : _submit,
+                child: isLoading
+                    ? const SizedBox(
+                        height: 16,
+                        width: 16,
+                        child: CircularProgressIndicator(strokeWidth: 2),
+                      )
+                    : const Text('Log in'),
+              ),
+              TextButton(
+                onPressed: isLoading
+                    ? null
+                    : () => context.push(AppRoutes.signUp),
+                child: const Text("Don't have an account? Sign up"),
+              ),
+            ],
+          ),
         ),
       );
     },
