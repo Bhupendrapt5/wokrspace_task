@@ -27,7 +27,8 @@ GoRouter buildAppRouter(AuthBloc authBloc) => GoRouter(
       AuthInitial() => null,
       AuthLoading() => null,
       AuthError() => null,
-      AuthAuthenticated() => AppRoutes.home,
+      AuthAuthenticated() =>
+        state.matchedLocation == AppRoutes.home ? null : AppRoutes.home,
       AuthUnauthenticated() => isOnAuthPage ? null : AppRoutes.login,
     };
   },
