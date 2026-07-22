@@ -1,4 +1,4 @@
-import 'package:team_workspace/core/pagination/pagination.dart';
+import 'package:team_workspace/core/pagination/paginated_result.dart';
 import 'package:team_workspace/core/result/result.dart';
 import 'package:team_workspace/features/task/domain/entities/task.dart';
 

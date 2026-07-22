@@ -1,0 +1,33 @@
+import 'package:injectable/injectable.dart';
+
+import 'package:team_workspace/core/pagination/paginated_result.dart';
+import 'package:team_workspace/core/result/result.dart';
+import 'package:team_workspace/features/task/data/datasources/task_remote_data_source.dart';
+import 'package:team_workspace/features/task/domain/entities/task.dart';
+import 'package:team_workspace/features/task/domain/repositories/task_repository.dart';
+
+@LazySingleton(as: TaskRepository)
+class TaskRepositoryImpl implements TaskRepository {
+  TaskRepositoryImpl(this._remoteDataSource);
+  final TaskRemoteDataSource _remoteDataSource;
+
+  @override
+  FutureResult<PaginatedResult<Task>> getTasks({
+    required int page,
+    required int pageSize,
+  }) async {
+    final result = await _remoteDataSource.getTasks(
+      page: page,
+      pageSize: pageSize,
+    );
+    return result.when(
+      success: (data) => Result.success(
+        PaginatedResult(
+          items: data.items.map((model) => model.toEntity()).toList(),
+          hasReachedMax: data.hasReachedMax,
+        ),
+      ),
+      failure: Result.failure,
+    );
+  }
+}

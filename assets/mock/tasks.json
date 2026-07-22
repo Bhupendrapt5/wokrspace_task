@@ -1,0 +1,18 @@
+[
+  {
+    "id": "1",
+    "title": "Set up CI pipeline",
+    "description": "Add GitHub Actions workflow for analyze + test",
+    "priority": "high",
+    "dueDate": "2026-07-25T00:00:00.000Z",
+    "status": "in_progress"
+  },
+  {
+    "id": "2",
+    "title": "Write README",
+    "description": "Document setup steps and architecture overview",
+    "priority": "medium",
+    "dueDate": "2026-07-28T00:00:00.000Z",
+    "status": "pending"
+  }
+]
