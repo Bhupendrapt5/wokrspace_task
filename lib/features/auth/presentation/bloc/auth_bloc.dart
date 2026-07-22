@@ -13,8 +13,12 @@ import 'package:team_workspace/features/auth/presentation/bloc/auth_state.dart';
 
 @injectable
 class AuthBloc extends Bloc<AuthEvent, AuthState> {
-  AuthBloc(this._login, this._signUp, this._logout, this._getAuthState)
-    : super(const AuthState.initial()) {
+  AuthBloc({
+    required this._login,
+    required this._signUp,
+    required this._logout,
+    required this._getAuthState,
+  }) : super(const AuthState.initial()) {
     on<AuthLoginRequested>(_onLoginRequested);
     on<AuthSignUpRequested>(_onSignUpRequested);
     on<AuthLogoutRequested>(_onLogoutRequested);
