@@ -43,7 +43,20 @@ class TaskRepositoryImpl implements TaskRepository {
           ),
         );
       },
-      failure: Result.failure,
+      failure: (failure) async {
+        if (page == 1) {
+          final cached = await _localDataSource.getCachedTasks();
+          if (cached.isNotEmpty) {
+            return Result.success(
+              PaginatedResult(
+                items: cached.map((model) => model.toEntity()).toList(),
+                hasReachedMax: true,
+              ),
+            );
+          }
+        }
+        return Result.failure(failure);
+      },
     );
   }
 
