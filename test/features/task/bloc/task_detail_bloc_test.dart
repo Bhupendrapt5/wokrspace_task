@@ -135,7 +135,10 @@ void main() {
           task: _buildTask(status: TaskStatus.completed),
           isUpdating: true,
         ),
-        TaskDetailState.loaded(task: _buildTask(), updateError: 'No connection'),
+        TaskDetailState.loaded(
+          task: _buildTask(),
+          updateError: 'No connection',
+        ),
       ],
     );
 
@@ -153,12 +156,13 @@ void main() {
     for (final target in [TaskStatus.pending, TaskStatus.inProgress]) {
       blocTest<TaskDetailBloc, TaskDetailState>(
         'optimistically reopens to $target and confirms on success',
-        setUp: () => when(() => mockToggleTaskStatus(any())).thenAnswer(
-          (_) async => Result.success(_buildTask(status: target)),
-        ),
+        setUp: () => when(
+          () => mockToggleTaskStatus(any()),
+        ).thenAnswer((_) async => Result.success(_buildTask(status: target))),
         build: buildBloc,
-        seed: () =>
-            TaskDetailState.loaded(task: _buildTask(status: TaskStatus.completed)),
+        seed: () => TaskDetailState.loaded(
+          task: _buildTask(status: TaskStatus.completed),
+        ),
         act: (bloc) => bloc.add(TaskDetailEvent.reopenRequested(target)),
         expect: () => [
           TaskDetailState.loaded(

@@ -225,4 +225,95 @@ void main() {
       expect: () => <TaskListState>[],
     );
   });
+
+  group('Search and Filters', () {
+    blocTest<TaskListBloc, TaskListState>(
+      'fetches tasks with searchQuery on TaskListSearchQueryChanged',
+      setUp: () =>
+          when(
+            () => mockGetTasks(
+              const GetTasksParams(page: 1, pageSize: 10, searchQuery: 'bug'),
+            ),
+          ).thenAnswer(
+            (_) async => Result.success(
+              PaginatedResult(items: pageOneTasks, hasReachedMax: true),
+            ),
+          ),
+      build: buildBloc,
+      act: (bloc) => bloc.add(const TaskListEvent.searchQueryChanged('bug')),
+      expect: () => [
+        const TaskListState.loading(),
+        TaskListState.loaded(
+          tasks: pageOneTasks,
+          hasReachedMax: true,
+          searchQuery: 'bug',
+        ),
+      ],
+      verify: (_) {
+        verify(
+          () => mockGetTasks(
+            const GetTasksParams(page: 1, pageSize: 10, searchQuery: 'bug'),
+          ),
+        ).called(1);
+      },
+    );
+
+    blocTest<TaskListBloc, TaskListState>(
+      'fetches tasks with statusFilter on TaskListStatusFilterChanged',
+      setUp: () =>
+          when(
+            () => mockGetTasks(
+              const GetTasksParams(
+                page: 1,
+                pageSize: 10,
+                statusFilter: TaskStatus.pending,
+              ),
+            ),
+          ).thenAnswer(
+            (_) async => Result.success(
+              PaginatedResult(items: pageOneTasks, hasReachedMax: true),
+            ),
+          ),
+      build: buildBloc,
+      act: (bloc) =>
+          bloc.add(const TaskListEvent.statusFilterChanged(TaskStatus.pending)),
+      expect: () => [
+        const TaskListState.loading(),
+        TaskListState.loaded(
+          tasks: pageOneTasks,
+          hasReachedMax: true,
+          statusFilter: TaskStatus.pending,
+        ),
+      ],
+    );
+
+    blocTest<TaskListBloc, TaskListState>(
+      'fetches tasks with priorityFilter on TaskListPriorityFilterChanged',
+      setUp: () =>
+          when(
+            () => mockGetTasks(
+              const GetTasksParams(
+                page: 1,
+                pageSize: 10,
+                priorityFilter: Priority.high,
+              ),
+            ),
+          ).thenAnswer(
+            (_) async => Result.success(
+              PaginatedResult(items: pageOneTasks, hasReachedMax: true),
+            ),
+          ),
+      build: buildBloc,
+      act: (bloc) =>
+          bloc.add(const TaskListEvent.priorityFilterChanged(Priority.high)),
+      expect: () => [
+        const TaskListState.loading(),
+        TaskListState.loaded(
+          tasks: pageOneTasks,
+          hasReachedMax: true,
+          priorityFilter: Priority.high,
+        ),
+      ],
+    );
+  });
 }

@@ -33,8 +33,7 @@ class TaskDetailPage extends StatelessWidget {
       builder: (context, state) => Scaffold(
         appBar: AppBar(title: const Text('Task Details')),
         body: switch (state) {
-          TaskDetailInitial() ||
-          TaskDetailLoading() => const Center(
+          TaskDetailInitial() || TaskDetailLoading() => const Center(
             child: CircularProgressIndicator(),
           ),
           TaskDetailError(:final message) => _ErrorView(message: message),

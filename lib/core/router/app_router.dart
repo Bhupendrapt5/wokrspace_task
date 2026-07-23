@@ -68,8 +68,9 @@ GoRouter buildAppRouter(AuthBloc authBloc) => GoRouter(
     GoRoute(
       path: AppRoutes.taskDetail,
       builder: (context, state) => BlocProvider(
-        create: (_) => getIt<TaskDetailBloc>()
-          ..add(TaskDetailEvent.started(state.pathParameters['id']!)),
+        create: (_) =>
+            getIt<TaskDetailBloc>()
+              ..add(TaskDetailEvent.started(state.pathParameters['id']!)),
         child: const TaskDetailPage(),
       ),
     ),
