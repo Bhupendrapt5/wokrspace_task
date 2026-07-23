@@ -7,9 +7,11 @@ part 'task_form_state.freezed.dart';
 @freezed
 sealed class TaskFormState with _$TaskFormState {
   const factory TaskFormState.initial({
+    Task? initialTask,
     @Default('') String title,
     @Default('') String description,
     @Default(Priority.medium) Priority priority,
+    @Default(TaskStatus.pending) TaskStatus status,
     DateTime? dueDate,
     AppUser? assignedTo,
     @Default(false) bool isSubmitting,

@@ -21,4 +21,6 @@ abstract class TaskRemoteDataSource {
   });
 
   FutureResult<TaskModel> createTask(CreateTaskParams params);
+
+  FutureResult<TaskModel> updateTask(TaskModel task);
 }

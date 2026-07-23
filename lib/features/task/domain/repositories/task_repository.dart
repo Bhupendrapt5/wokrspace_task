@@ -18,4 +18,5 @@ abstract class TaskRepository {
     required TaskStatus status,
   });
   FutureResult<Task> createTask(CreateTaskParams params);
+  FutureResult<Task> updateTask(Task task);
 }
