@@ -32,15 +32,26 @@ class TaskRepositoryImpl implements TaskRepository {
   }
 
   @override
-  FutureResult<Task> getTaskById(String id) {
-    throw UnimplementedError();
+  FutureResult<Task> getTaskById(String id) async {
+    final result = await _remoteDataSource.getTaskById(id);
+    return result.when(
+      success: (data) => Result.success(data.toEntity()),
+      failure: Result.failure,
+    );
   }
 
   @override
   FutureResult<Task> updateTaskStatus({
     required String id,
     required TaskStatus status,
-  }) {
-    throw UnimplementedError();
+  }) async {
+    final result = await _remoteDataSource.updateTaskStatus(
+      id: id,
+      status: status,
+    );
+    return result.when(
+      success: (data) => Result.success(data.toEntity()),
+      failure: Result.failure,
+    );
   }
 }

@@ -1,10 +1,18 @@
 import 'package:team_workspace/core/pagination/paginated_result.dart';
 import 'package:team_workspace/core/result/result.dart';
 import 'package:team_workspace/features/task/data/models/task_model.dart';
+import 'package:team_workspace/features/task/domain/entities/task.dart';
 
 abstract class TaskRemoteDataSource {
   FutureResult<PaginatedResult<TaskModel>> getTasks({
     required int page,
     required int pageSize,
+  });
+
+  FutureResult<TaskModel> getTaskById(String id);
+
+  FutureResult<TaskModel> updateTaskStatus({
+    required String id,
+    required TaskStatus status,
   });
 }
