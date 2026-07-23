@@ -6,6 +6,9 @@ abstract class TaskRepository {
   FutureResult<PaginatedResult<Task>> getTasks({
     required int page,
     required int pageSize,
+    String? searchQuery,
+    TaskStatus? statusFilter,
+    Priority? priorityFilter,
   });
 
   FutureResult<Task> getTaskById(String id);

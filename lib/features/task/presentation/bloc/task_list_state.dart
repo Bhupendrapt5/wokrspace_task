@@ -13,6 +13,9 @@ sealed class TaskListState with _$TaskListState {
     @Default(false) bool isLoadingMore,
     @Default(false) bool isRefreshing,
     String? backgroundError,
+    String? searchQuery,
+    TaskStatus? statusFilter,
+    Priority? priorityFilter,
   }) = TaskListLoaded;
   const factory TaskListState.error(String message) = TaskListError;
 }

@@ -90,7 +90,10 @@ class TaskDetailBloc extends Bloc<TaskDetailEvent, TaskDetailState> {
         emit(TaskDetailState.loaded(task: data));
       case ResultFailure(:final failure):
         emit(
-          TaskDetailState.loaded(task: previousTask, updateError: failure.message),
+          TaskDetailState.loaded(
+            task: previousTask,
+            updateError: failure.message,
+          ),
         );
     }
   }

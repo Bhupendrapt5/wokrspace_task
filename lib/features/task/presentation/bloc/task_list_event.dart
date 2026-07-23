@@ -10,4 +10,10 @@ sealed class TaskListEvent with _$TaskListEvent {
   const factory TaskListEvent.nextPageRequested() = TaskListNextPageRequested;
   const factory TaskListEvent.retryRequested() = TaskListRetryRequested;
   const factory TaskListEvent.taskUpdated(Task task) = TaskListTaskUpdated;
+  const factory TaskListEvent.searchQueryChanged(String query) =
+      TaskListSearchQueryChanged;
+  const factory TaskListEvent.statusFilterChanged(TaskStatus? status) =
+      TaskListStatusFilterChanged;
+  const factory TaskListEvent.priorityFilterChanged(Priority? priority) =
+      TaskListPriorityFilterChanged;
 }

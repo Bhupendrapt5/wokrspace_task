@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
@@ -19,6 +21,11 @@ class DashboardPage extends StatefulWidget {
 
 class _DashboardPageState extends State<DashboardPage> {
   final _scrollController = ScrollController();
+  final _searchController = TextEditingController();
+  Timer? _debounceTimer;
+
+  TaskStatus? _selectedStatus;
+  Priority? _selectedPriority;
 
   @override
   void initState() {
@@ -28,6 +35,8 @@ class _DashboardPageState extends State<DashboardPage> {
 
   @override
   void dispose() {
+    _debounceTimer?.cancel();
+    _searchController.dispose();
     _scrollController
       ..removeListener(_onScroll)
       ..dispose();
@@ -39,6 +48,33 @@ class _DashboardPageState extends State<DashboardPage> {
     if (position.pixels >= position.maxScrollExtent - 200) {
       context.read<TaskListBloc>().add(const TaskListEvent.nextPageRequested());
     }
+  }
+
+  void _onSearchChanged(String query) {
+    _debounceTimer?.cancel();
+    _debounceTimer = Timer(const Duration(milliseconds: 300), () {
+      if (mounted) {
+        context.read<TaskListBloc>().add(
+          TaskListEvent.searchQueryChanged(query),
+        );
+      }
+    });
+  }
+
+  void _onStatusSelected(TaskStatus? status) {
+    setState(() {
+      _selectedStatus = status;
+    });
+    context.read<TaskListBloc>().add(TaskListEvent.statusFilterChanged(status));
+  }
+
+  void _onPrioritySelected(Priority? priority) {
+    setState(() {
+      _selectedPriority = priority;
+    });
+    context.read<TaskListBloc>().add(
+      TaskListEvent.priorityFilterChanged(priority),
+    );
   }
 
   @override
@@ -53,16 +89,116 @@ class _DashboardPageState extends State<DashboardPage> {
         ),
       ],
     ),
-    body: BlocBuilder<TaskListBloc, TaskListState>(
-      builder: (context, state) => switch (state) {
-        TaskListInitial() ||
-        TaskListLoading() => const Center(child: CircularProgressIndicator()),
-        TaskListError(:final message) => _ErrorView(message: message),
-        TaskListLoaded() => _TaskListView(
-          state: state,
-          scrollController: _scrollController,
+    body: Column(
+      children: [
+        Padding(
+          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          child: TextField(
+            controller: _searchController,
+            onChanged: _onSearchChanged,
+            decoration: InputDecoration(
+              hintText: 'Search tasks...',
+              prefixIcon: const Icon(Icons.search),
+              suffixIcon: _searchController.text.isNotEmpty
+                  ? IconButton(
+                      icon: const Icon(Icons.clear),
+                      onPressed: () {
+                        _searchController.clear();
+                        _onSearchChanged('');
+                      },
+                    )
+                  : null,
+              contentPadding: const EdgeInsets.symmetric(
+                vertical: 8,
+                horizontal: 16,
+              ),
+              border: OutlineInputBorder(
+                borderRadius: BorderRadius.circular(12),
+              ),
+            ),
+          ),
         ),
-      },
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          child: Row(
+            children: [
+              const Text(
+                'Status:',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+              ),
+              const SizedBox(width: 8),
+              FilterChip(
+                label: const Text('All'),
+                selected: _selectedStatus == null,
+                onSelected: (_) => _onStatusSelected(null),
+              ),
+              const SizedBox(width: 4),
+              FilterChip(
+                label: const Text('Pending'),
+                selected: _selectedStatus == TaskStatus.pending,
+                onSelected: (_) => _onStatusSelected(TaskStatus.pending),
+              ),
+              const SizedBox(width: 4),
+              FilterChip(
+                label: const Text('In Progress'),
+                selected: _selectedStatus == TaskStatus.inProgress,
+                onSelected: (_) => _onStatusSelected(TaskStatus.inProgress),
+              ),
+              const SizedBox(width: 4),
+              FilterChip(
+                label: const Text('Completed'),
+                selected: _selectedStatus == TaskStatus.completed,
+                onSelected: (_) => _onStatusSelected(TaskStatus.completed),
+              ),
+              const SizedBox(width: 16),
+              const Text(
+                'Priority:',
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+              ),
+              const SizedBox(width: 8),
+              FilterChip(
+                label: const Text('All'),
+                selected: _selectedPriority == null,
+                onSelected: (_) => _onPrioritySelected(null),
+              ),
+              const SizedBox(width: 4),
+              FilterChip(
+                label: const Text('High'),
+                selected: _selectedPriority == Priority.high,
+                onSelected: (_) => _onPrioritySelected(Priority.high),
+              ),
+              const SizedBox(width: 4),
+              FilterChip(
+                label: const Text('Medium'),
+                selected: _selectedPriority == Priority.medium,
+                onSelected: (_) => _onPrioritySelected(Priority.medium),
+              ),
+              const SizedBox(width: 4),
+              FilterChip(
+                label: const Text('Low'),
+                selected: _selectedPriority == Priority.low,
+                onSelected: (_) => _onPrioritySelected(Priority.low),
+              ),
+            ],
+          ),
+        ),
+        const Divider(height: 1),
+        Expanded(
+          child: BlocBuilder<TaskListBloc, TaskListState>(
+            builder: (context, state) => switch (state) {
+              TaskListInitial() || TaskListLoading() => const Center(
+                child: CircularProgressIndicator(),
+              ),
+              TaskListError(:final message) => _ErrorView(message: message),
+              TaskListLoaded() => _TaskListView(
+                state: state,
+                scrollController: _scrollController,
+              ),
+            },
+          ),
+        ),
+      ],
     ),
   );
 }
@@ -109,7 +245,7 @@ class _TaskListView extends StatelessWidget {
             physics: const AlwaysScrollableScrollPhysics(),
             children: const [
               SizedBox(height: 120),
-              Center(child: Text('No tasks yet')),
+              Center(child: Text('No tasks found')),
             ],
           )
         : ListView.builder(

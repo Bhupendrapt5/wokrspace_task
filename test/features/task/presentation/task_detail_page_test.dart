@@ -19,7 +19,10 @@ class MockToggleTaskStatus extends Mock implements ToggleTaskStatus {}
 
 Task _buildTask({
   TaskStatus status = TaskStatus.pending,
-  AppUser? assignedTo = const AppUser(id: 'user-1', displayName: 'Alice Johnson'),
+  AppUser? assignedTo = const AppUser(
+    id: 'user-1',
+    displayName: 'Alice Johnson',
+  ),
 }) => Task(
   id: '1',
   title: 'Write README',
@@ -78,12 +81,10 @@ void main() {
     expect(find.text('Mark Complete'), findsOneWidget);
   });
 
-  testWidgets('shows Unassigned when the task has no assignee', (
-    tester,
-  ) async {
-    when(() => mockGetTaskById('1')).thenAnswer(
-      (_) async => Result.success(_buildTask(assignedTo: null)),
-    );
+  testWidgets('shows Unassigned when the task has no assignee', (tester) async {
+    when(
+      () => mockGetTaskById('1'),
+    ).thenAnswer((_) async => Result.success(_buildTask(assignedTo: null)));
     final bloc = buildBloc()..add(const TaskDetailEvent.started('1'));
     addTearDown(bloc.close);
 
@@ -100,8 +101,7 @@ void main() {
         () => mockGetTaskById('1'),
       ).thenAnswer((_) async => Result.success(_buildTask()));
       when(() => mockToggleTaskStatus(any())).thenAnswer(
-        (_) async =>
-            Result.success(_buildTask(status: TaskStatus.completed)),
+        (_) async => Result.success(_buildTask(status: TaskStatus.completed)),
       );
       final bloc = buildBloc()..add(const TaskDetailEvent.started('1'));
       addTearDown(bloc.close);
@@ -125,37 +125,34 @@ void main() {
     },
   );
 
-  testWidgets(
-    'reopening via the chooser dispatches the chosen target status',
-    (tester) async {
-      when(() => mockGetTaskById('1')).thenAnswer(
-        (_) async =>
-            Result.success(_buildTask(status: TaskStatus.completed)),
-      );
-      when(() => mockToggleTaskStatus(any())).thenAnswer(
-        (_) async =>
-            Result.success(_buildTask(status: TaskStatus.inProgress)),
-      );
-      final bloc = buildBloc()..add(const TaskDetailEvent.started('1'));
-      addTearDown(bloc.close);
+  testWidgets('reopening via the chooser dispatches the chosen target status', (
+    tester,
+  ) async {
+    when(() => mockGetTaskById('1')).thenAnswer(
+      (_) async => Result.success(_buildTask(status: TaskStatus.completed)),
+    );
+    when(() => mockToggleTaskStatus(any())).thenAnswer(
+      (_) async => Result.success(_buildTask(status: TaskStatus.inProgress)),
+    );
+    final bloc = buildBloc()..add(const TaskDetailEvent.started('1'));
+    addTearDown(bloc.close);
 
-      await tester.pumpWidget(buildSubject(bloc));
-      await tester.pumpAndSettle();
+    await tester.pumpWidget(buildSubject(bloc));
+    await tester.pumpAndSettle();
 
-      await tester.tap(find.text('Reopen'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('Reopen'));
+    await tester.pumpAndSettle();
 
-      await tester.tap(find.text('In Progress'));
-      await tester.pumpAndSettle();
+    await tester.tap(find.text('In Progress'));
+    await tester.pumpAndSettle();
 
-      verify(
-        () => mockToggleTaskStatus(
-          const ToggleTaskStatusParams(
-            taskID: '1',
-            newStatus: TaskStatus.inProgress,
-          ),
+    verify(
+      () => mockToggleTaskStatus(
+        const ToggleTaskStatusParams(
+          taskID: '1',
+          newStatus: TaskStatus.inProgress,
         ),
-      ).called(1);
-    },
-  );
+      ),
+    ).called(1);
+  });
 }

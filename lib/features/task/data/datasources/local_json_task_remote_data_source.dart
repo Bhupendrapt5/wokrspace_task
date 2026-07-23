@@ -26,6 +26,9 @@ class LocalJsonTaskRemoteDataSourceImpl implements TaskRemoteDataSource {
   FutureResult<PaginatedResult<TaskModel>> getTasks({
     required int page,
     required int pageSize,
+    String? searchQuery,
+    TaskStatus? statusFilter,
+    Priority? priorityFilter,
   }) async {
     try {
       await Future<void>.delayed(_simulatedDelay);
@@ -36,7 +39,29 @@ class LocalJsonTaskRemoteDataSourceImpl implements TaskRemoteDataSource {
         );
       }
 
-      final tasks = await _loadTasks();
+      var tasks = await _loadTasks();
+
+      if (searchQuery != null && searchQuery.trim().isNotEmpty) {
+        final query = searchQuery.trim().toLowerCase();
+        tasks = tasks.where((task) {
+          final titleMatch = task.title.toLowerCase().contains(query);
+          final descMatch = task.description.toLowerCase().contains(query);
+          return titleMatch || descMatch;
+        }).toList();
+      }
+
+      if (statusFilter != null) {
+        tasks = tasks
+            .where((task) => task.toEntity().status == statusFilter)
+            .toList();
+      }
+
+      if (priorityFilter != null) {
+        tasks = tasks
+            .where((task) => task.toEntity().priority == priorityFilter)
+            .toList();
+      }
+
       final start = (page - 1) * pageSize;
       if (start >= tasks.length) {
         return const Result.success(
