@@ -1,5 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
-import 'package:team_workspace/features/auth/domain/entities/app_user.dart';
+import 'package:team_workspace/core/entities/app_user.dart';
 part 'auth_state.freezed.dart';
 
 @freezed

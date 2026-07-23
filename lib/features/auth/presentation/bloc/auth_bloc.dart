@@ -2,8 +2,8 @@ import 'dart:async';
 
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:injectable/injectable.dart';
+import 'package:team_workspace/core/entities/app_user.dart';
 import 'package:team_workspace/core/result/result.dart';
-import 'package:team_workspace/features/auth/domain/entities/app_user.dart';
 import 'package:team_workspace/features/auth/domain/usecases/get_auth_state.dart';
 import 'package:team_workspace/features/auth/domain/usecases/login.dart';
 import 'package:team_workspace/features/auth/domain/usecases/logout.dart';
