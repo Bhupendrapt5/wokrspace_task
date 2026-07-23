@@ -15,10 +15,16 @@ class TaskRepositoryImpl implements TaskRepository {
   FutureResult<PaginatedResult<Task>> getTasks({
     required int page,
     required int pageSize,
+    String? searchQuery,
+    TaskStatus? statusFilter,
+    Priority? priorityFilter,
   }) async {
     final result = await _remoteDataSource.getTasks(
       page: page,
       pageSize: pageSize,
+      searchQuery: searchQuery,
+      statusFilter: statusFilter,
+      priorityFilter: priorityFilter,
     );
     return result.when(
       success: (data) => Result.success(

@@ -7,6 +7,9 @@ abstract class TaskRemoteDataSource {
   FutureResult<PaginatedResult<TaskModel>> getTasks({
     required int page,
     required int pageSize,
+    String? searchQuery,
+    TaskStatus? statusFilter,
+    Priority? priorityFilter,
   });
 
   FutureResult<TaskModel> getTaskById(String id);
