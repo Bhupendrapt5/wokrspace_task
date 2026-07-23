@@ -207,7 +207,9 @@ class _TaskFormPageState extends State<TaskFormPage> {
                       ? SizedBox(
                           height: AppSizes.indicatorMd,
                           width: AppSizes.indicatorMd,
-                          child: const CircularProgressIndicator(strokeWidth: 2),
+                          child: const CircularProgressIndicator(
+                            strokeWidth: 2,
+                          ),
                         )
                       : Text(
                           widget.initialTask != null

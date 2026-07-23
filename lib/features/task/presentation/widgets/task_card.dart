@@ -13,7 +13,10 @@ class TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-    margin: EdgeInsets.symmetric(horizontal: AppSizes.lg, vertical: AppSizes.chipSpacing),
+    margin: EdgeInsets.symmetric(
+      horizontal: AppSizes.lg,
+      vertical: AppSizes.chipSpacing,
+    ),
     child: InkWell(
       onTap: onTap,
       child: Padding(

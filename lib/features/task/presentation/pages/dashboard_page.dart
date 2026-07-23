@@ -93,7 +93,12 @@ class _DashboardPageState extends State<DashboardPage> {
     body: Column(
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(AppSizes.lg, AppSizes.sm, AppSizes.lg, AppSizes.xs),
+          padding: EdgeInsets.fromLTRB(
+            AppSizes.lg,
+            AppSizes.sm,
+            AppSizes.lg,
+            AppSizes.xs,
+          ),
           child: TextField(
             controller: _searchController,
             onChanged: _onSearchChanged,
@@ -121,12 +126,18 @@ class _DashboardPageState extends State<DashboardPage> {
         ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: EdgeInsets.symmetric(horizontal: AppSizes.lg, vertical: AppSizes.xs),
+          padding: EdgeInsets.symmetric(
+            horizontal: AppSizes.lg,
+            vertical: AppSizes.xs,
+          ),
           child: Row(
             children: [
               Text(
                 'Status:',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppSizes.fontSm),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: AppSizes.fontSm,
+                ),
               ),
               SizedBox(width: AppSizes.sm),
               FilterChip(
@@ -155,7 +166,10 @@ class _DashboardPageState extends State<DashboardPage> {
               SizedBox(width: AppSizes.lg),
               Text(
                 'Priority:',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppSizes.fontSm),
+                style: TextStyle(
+                  fontWeight: FontWeight.bold,
+                  fontSize: AppSizes.fontSm,
+                ),
               ),
               SizedBox(width: AppSizes.sm),
               FilterChip(
