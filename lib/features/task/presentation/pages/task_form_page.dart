@@ -8,7 +8,9 @@ import 'package:team_workspace/features/task/presentation/bloc/task_form_event.d
 import 'package:team_workspace/features/task/presentation/bloc/task_form_state.dart';
 
 class TaskFormPage extends StatefulWidget {
-  const TaskFormPage({super.key});
+  const TaskFormPage({super.key, this.initialTask});
+
+  final Task? initialTask;
 
   @override
   State<TaskFormPage> createState() => _TaskFormPageState();
@@ -16,10 +18,34 @@ class TaskFormPage extends StatefulWidget {
 
 class _TaskFormPageState extends State<TaskFormPage> {
   final _formKey = GlobalKey<FormState>();
-  final _titleController = TextEditingController();
-  final _descriptionController = TextEditingController();
+  late final TextEditingController _titleController;
+  late final TextEditingController _descriptionController;
 
-  DateTime _selectedDate = DateTime.now().add(const Duration(days: 1));
+  late DateTime _selectedDate;
+
+  @override
+  void initState() {
+    super.initState();
+    _titleController = TextEditingController(
+      text: widget.initialTask?.title ?? '',
+    );
+    _descriptionController = TextEditingController(
+      text: widget.initialTask?.description ?? '',
+    );
+    _selectedDate =
+        widget.initialTask?.dueDate ??
+        DateTime.now().add(const Duration(days: 1));
+
+    if (widget.initialTask != null) {
+      WidgetsBinding.instance.addPostFrameCallback((_) {
+        if (mounted) {
+          context.read<TaskFormBloc>().add(
+            TaskFormEvent.initialized(widget.initialTask),
+          );
+        }
+      });
+    }
+  }
 
   @override
   void dispose() {
@@ -32,7 +58,7 @@ class _TaskFormPageState extends State<TaskFormPage> {
     final picked = await showDatePicker(
       context: context,
       initialDate: _selectedDate,
-      firstDate: DateTime.now(),
+      firstDate: DateTime.now().subtract(const Duration(days: 365)),
       lastDate: DateTime.now().add(const Duration(days: 365)),
     );
     if (picked != null) {
@@ -47,7 +73,9 @@ class _TaskFormPageState extends State<TaskFormPage> {
 
   @override
   Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(title: const Text('Create New Task')),
+    appBar: AppBar(
+      title: Text(widget.initialTask != null ? 'Edit Task' : 'Create New Task'),
+    ),
     body: BlocListener<TaskFormBloc, TaskFormState>(
       listener: (context, state) {
         if (state.createdTask != null) {
@@ -113,6 +141,37 @@ class _TaskFormPageState extends State<TaskFormPage> {
                       .toList(),
                 ),
               ),
+              if (widget.initialTask != null) ...[
+                const SizedBox(height: 16),
+                const Text(
+                  'Status',
+                  style: TextStyle(fontWeight: FontWeight.bold),
+                ),
+                const SizedBox(height: 8),
+                BlocBuilder<TaskFormBloc, TaskFormState>(
+                  buildWhen: (p, c) => p.status != c.status,
+                  builder: (context, state) => Row(
+                    children: TaskStatus.values
+                        .map(
+                          (status) => Padding(
+                            padding: const EdgeInsets.only(right: 8),
+                            child: ChoiceChip(
+                              label: Text(status.name.toUpperCase()),
+                              selected: state.status == status,
+                              onSelected: (selected) {
+                                if (selected) {
+                                  context.read<TaskFormBloc>().add(
+                                    TaskFormEvent.statusChanged(status),
+                                  );
+                                }
+                              },
+                            ),
+                          ),
+                        )
+                        .toList(),
+                  ),
+                ),
+              ],
               const SizedBox(height: 16),
               Row(
                 children: [
@@ -149,9 +208,11 @@ class _TaskFormPageState extends State<TaskFormPage> {
                           width: 20,
                           child: CircularProgressIndicator(strokeWidth: 2),
                         )
-                      : const Text(
-                          'Create Task',
-                          style: TextStyle(fontSize: 16),
+                      : Text(
+                          widget.initialTask != null
+                              ? 'Update Task'
+                              : 'Create Task',
+                          style: const TextStyle(fontSize: 16),
                         ),
                 ),
               ),

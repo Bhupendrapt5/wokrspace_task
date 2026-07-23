@@ -7,14 +7,18 @@ import 'package:team_workspace/core/result/result.dart';
 import 'package:team_workspace/features/task/domain/entities/task.dart';
 import 'package:team_workspace/features/task/domain/usecases/create_task.dart';
 import 'package:team_workspace/features/task/domain/usecases/create_task_params.dart';
+import 'package:team_workspace/features/task/domain/usecases/update_task.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_form_bloc.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_form_event.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_form_state.dart';
 
 class MockCreateTask extends Mock implements CreateTask {}
 
+class MockUpdateTask extends Mock implements UpdateTask {}
+
 void main() {
   late MockCreateTask mockCreateTask;
+  late MockUpdateTask mockUpdateTask;
 
   final createdTask = Task(
     id: '99',
@@ -25,6 +29,7 @@ void main() {
   );
 
   setUpAll(() {
+    registerFallbackValue(createdTask);
     registerFallbackValue(
       CreateTaskParams(
         title: 'Title',
@@ -36,9 +41,11 @@ void main() {
 
   setUp(() {
     mockCreateTask = MockCreateTask();
+    mockUpdateTask = MockUpdateTask();
   });
 
-  TaskFormBloc buildBloc() => TaskFormBloc(createTask: mockCreateTask);
+  TaskFormBloc buildBloc() =>
+      TaskFormBloc(createTask: mockCreateTask, updateTask: mockUpdateTask);
 
   group('TaskFormBloc Form Inputs', () {
     blocTest<TaskFormBloc, TaskFormState>(
@@ -64,6 +71,20 @@ void main() {
       act: (bloc) =>
           bloc.add(const TaskFormEvent.priorityChanged(Priority.high)),
       expect: () => [const TaskFormState.initial(priority: Priority.high)],
+    );
+    blocTest<TaskFormBloc, TaskFormState>(
+      'pre-fills state when TaskFormInitialized is added with initialTask',
+      build: buildBloc,
+      act: (bloc) => bloc.add(TaskFormEvent.initialized(createdTask)),
+      expect: () => [
+        TaskFormState.initial(
+          initialTask: createdTask,
+          title: createdTask.title,
+          description: createdTask.description,
+          priority: createdTask.priority,
+          dueDate: createdTask.dueDate,
+        ),
+      ],
     );
   });
 
@@ -91,7 +112,7 @@ void main() {
     );
 
     blocTest<TaskFormBloc, TaskFormState>(
-      'emits [isSubmitting: true, createdTask: task] on successful submission',
+      'emits [isSubmitting: true, createdTask: task] on successful creation',
       setUp: () => when(
         () => mockCreateTask(any()),
       ).thenAnswer((_) async => Result.success(createdTask)),
@@ -100,6 +121,30 @@ void main() {
         title: 'New Feature',
         description: 'Implement new feature',
         priority: Priority.high,
+      ),
+      act: (bloc) => bloc.add(const TaskFormEvent.submitted()),
+      expect: () => [
+        isA<TaskFormState>().having(
+          (s) => s.isSubmitting,
+          'isSubmitting',
+          true,
+        ),
+        isA<TaskFormState>()
+            .having((s) => s.isSubmitting, 'isSubmitting', false)
+            .having((s) => s.createdTask, 'createdTask', createdTask),
+      ],
+    );
+
+    blocTest<TaskFormBloc, TaskFormState>(
+      'emits [isSubmitting: true, createdTask: updated] on successful update',
+      setUp: () => when(
+        () => mockUpdateTask(any()),
+      ).thenAnswer((_) async => Result.success(createdTask)),
+      build: buildBloc,
+      seed: () => TaskFormState.initial(
+        initialTask: createdTask,
+        title: 'Updated Title',
+        description: 'Updated Description',
       ),
       act: (bloc) => bloc.add(const TaskFormEvent.submitted()),
       expect: () => [

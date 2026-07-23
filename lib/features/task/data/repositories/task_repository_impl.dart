@@ -2,7 +2,9 @@ import 'package:injectable/injectable.dart';
 
 import 'package:team_workspace/core/pagination/paginated_result.dart';
 import 'package:team_workspace/core/result/result.dart';
+import 'package:team_workspace/features/auth/data/models/app_user_model.dart';
 import 'package:team_workspace/features/task/data/datasources/task_remote_data_source.dart';
+import 'package:team_workspace/features/task/data/models/task_model.dart';
 import 'package:team_workspace/features/task/domain/entities/task.dart';
 import 'package:team_workspace/features/task/domain/repositories/task_repository.dart';
 import 'package:team_workspace/features/task/domain/usecases/create_task_params.dart';
@@ -65,6 +67,26 @@ class TaskRepositoryImpl implements TaskRepository {
   @override
   FutureResult<Task> createTask(CreateTaskParams params) async {
     final result = await _remoteDataSource.createTask(params);
+    return result.when(
+      success: (data) => Result.success(data.toEntity()),
+      failure: Result.failure,
+    );
+  }
+
+  @override
+  FutureResult<Task> updateTask(Task task) async {
+    final model = TaskModel(
+      id: task.id,
+      title: task.title,
+      description: task.description,
+      priority: task.priority.name,
+      dueDate: task.dueDate.toIso8601String(),
+      status: task.status.name,
+      assignedTo: task.assignedTo != null
+          ? AppUserModel.fromEntity(task.assignedTo!)
+          : null,
+    );
+    final result = await _remoteDataSource.updateTask(model);
     return result.when(
       success: (data) => Result.success(data.toEntity()),
       failure: Result.failure,

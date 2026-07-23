@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
+import 'package:team_workspace/core/router/app_router.dart';
 import 'package:team_workspace/features/task/domain/entities/task.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_detail_bloc.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_detail_event.dart';
@@ -31,7 +32,25 @@ class TaskDetailPage extends StatelessWidget {
         }
       },
       builder: (context, state) => Scaffold(
-        appBar: AppBar(title: const Text('Task Details')),
+        appBar: AppBar(
+          title: const Text('Task Details'),
+          actions: [
+            if (state is TaskDetailLoaded)
+              IconButton(
+                icon: const Icon(Icons.edit),
+                onPressed: () async {
+                  final taskDetailBloc = context.read<TaskDetailBloc>();
+                  final updated = await context.push<Task>(
+                    AppRoutes.createTask,
+                    extra: state.task,
+                  );
+                  if (updated != null) {
+                    taskDetailBloc.add(TaskDetailEvent.taskUpdated(updated));
+                  }
+                },
+              ),
+          ],
+        ),
         body: switch (state) {
           TaskDetailInitial() || TaskDetailLoading() => const Center(
             child: CircularProgressIndicator(),

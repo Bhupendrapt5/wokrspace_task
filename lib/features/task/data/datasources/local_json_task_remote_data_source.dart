@@ -166,6 +166,30 @@ class LocalJsonTaskRemoteDataSourceImpl implements TaskRemoteDataSource {
     }
   }
 
+  @override
+  FutureResult<TaskModel> updateTask(TaskModel task) async {
+    try {
+      await Future<void>.delayed(_simulatedDelay);
+
+      if (_random.nextDouble() < _simulatedErrorRate) {
+        return const Result.failure(
+          Failure.network('Unable to reach the server. Please try again.'),
+        );
+      }
+
+      final tasks = await _loadTasks();
+      final index = tasks.indexWhere((t) => t.id == task.id);
+      if (index == -1) {
+        return const Result.failure(Failure.server('Task not found.'));
+      }
+
+      tasks[index] = task;
+      return Result.success(task);
+    } on FormatException {
+      return const Result.failure(Failure.server('Malformed task data.'));
+    }
+  }
+
   Future<List<TaskModel>> _loadTasks() async {
     final cached = _cachedTasks;
     if (cached != null) {

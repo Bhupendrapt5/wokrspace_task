@@ -9,7 +9,7 @@ abstract class CreateTaskParams with _$CreateTaskParams {
   const factory CreateTaskParams({
     required String title,
     required String description,
-    required DateTime dueDate, 
+    required DateTime dueDate,
     @Default(Priority.medium) Priority priority,
     AppUser? assignedTo,
   }) = _CreateTaskParams;

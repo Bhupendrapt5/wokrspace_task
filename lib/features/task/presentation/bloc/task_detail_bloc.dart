@@ -16,6 +16,7 @@ class TaskDetailBloc extends Bloc<TaskDetailEvent, TaskDetailState> {
     on<TaskDetailStarted>(_onStarted);
     on<TaskDetailMarkCompletedRequested>(_onMarkCompletedRequested);
     on<TaskDetailReopenRequested>(_onReopenRequested);
+    on<TaskDetailTaskUpdated>(_onTaskUpdated);
     on<TaskDetailRetryRequested>(_onRetryRequested);
   }
 
@@ -41,6 +42,13 @@ class TaskDetailBloc extends Bloc<TaskDetailEvent, TaskDetailState> {
     TaskDetailReopenRequested event,
     Emitter<TaskDetailState> emit,
   ) => _changeStatus(event.targetStatus, emit);
+
+  void _onTaskUpdated(
+    TaskDetailTaskUpdated event,
+    Emitter<TaskDetailState> emit,
+  ) {
+    emit(TaskDetailState.loaded(task: event.task));
+  }
 
   Future<void> _onRetryRequested(
     TaskDetailRetryRequested event,

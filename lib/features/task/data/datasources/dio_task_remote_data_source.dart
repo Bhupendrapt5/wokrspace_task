@@ -118,6 +118,21 @@ class DioTaskRemoteDataSourceImpl implements TaskRemoteDataSource {
     }
   }
 
+  @override
+  FutureResult<TaskModel> updateTask(TaskModel task) async {
+    try {
+      final response = await _client.patch<Map<String, dynamic>>(
+        '/tasks/${task.id}',
+        data: task.toJson(),
+      );
+      return Result.success(TaskModel.fromJson(response.data!));
+    } on DioException catch (e) {
+      return Result.failure(_mapDioException(e));
+    } on Exception catch (_) {
+      return const Result.failure(Failure.server('Failed to update task.'));
+    }
+  }
+
   Failure _mapDioException(DioException error) => switch (error.type) {
     DioExceptionType.connectionTimeout ||
     DioExceptionType.sendTimeout ||
