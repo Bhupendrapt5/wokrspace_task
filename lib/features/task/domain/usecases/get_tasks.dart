@@ -13,5 +13,11 @@ class GetTasks extends UseCase<PaginatedResult<Task>, GetTasksParams> {
 
   @override
   FutureResult<PaginatedResult<Task>> call(GetTasksParams params) =>
-      _repository.getTasks(page: params.page, pageSize: params.pageSize);
+      _repository.getTasks(
+        page: params.page,
+        pageSize: params.pageSize,
+        searchQuery: params.searchQuery,
+        statusFilter: params.statusFilter,
+        priorityFilter: params.priorityFilter,
+      );
 }
