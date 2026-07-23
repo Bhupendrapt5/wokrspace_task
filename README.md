@@ -66,13 +66,58 @@ For active development, use watch mode instead:
 make gen-watch
 ```
 
-### 3. Run the app
+### 3. Set up environment config
+
+The project uses Flutter flavors via `--dart-define-from-file`. Copy the example file and fill in your values:
 
 ```bash
-make run
-# or
-flutter run
+cp .env.example.json .env.dev.json
+cp .env.example.json .env.prod.json
 ```
+
+`.env.example.json` shows the required keys:
+
+```json
+{
+  "FLAVOR": "dev",
+  "APP_NAME": "Workspace Dev",
+  "BASE_URL": "https://dev-api.workspace.app"
+}
+```
+
+> `.env.dev.json` and `.env.prod.json` are gitignored — never commit them.
+
+### 4. Run the app
+
+```bash
+# dev flavor
+make run-dev
+
+# prod flavor
+make run-prod
+
+# or directly
+flutter run --dart-define-from-file=.env.dev.json
+```
+
+---
+
+## Flutter Flavors
+
+Config is resolved at **compile time** via `--dart-define-from-file`. No runtime file loading, no extra packages.
+
+`AppConfig` (`lib/core/config/app_config.dart`) exposes three constants:
+
+| Key | Dev default | Prod default |
+|---|---|---|
+| `FLAVOR` | `dev` | `prod` |
+| `APP_NAME` | `Workspace Dev` | `Team Workspace` |
+| `BASE_URL` | `https://dev-api.workspace.app` | `https://api.workspace.app` |
+
+These values are used by:
+- `AppConstants.baseUrl` → `DioClient` base URL
+- `MaterialApp.title` → app name in the task switcher
+- `debugShowCheckedModeBanner` → shown in dev, hidden in prod
 
 ---
 
@@ -88,7 +133,11 @@ flutter run
 | `make test` | `flutter test` |
 | `make format` | `dart format lib test` |
 | `make clean` | `flutter clean` |
-| `make run` | `flutter run` |
+| `make run` | `flutter run` (no flavor) |
+| `make run-dev` | Run with dev flavor |
+| `make run-prod` | Run with prod flavor |
+| `make build-dev` | Build debug APK with dev flavor |
+| `make build-prod` | Build release APK with prod flavor |
 | `make ci` | `get → analyze → test` (mirrors CI pipeline) |
 
 ---

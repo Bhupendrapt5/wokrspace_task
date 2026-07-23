@@ -1,6 +1,5 @@
+import 'package:team_workspace/core/config/app_config.dart';
+
 abstract class AppConstants {
-  static const String baseUrl = String.fromEnvironment(
-    'BASE_URL',
-    defaultValue: 'https://api.workspace.app',
-  );
+  static String get baseUrl => AppConfig.baseUrl;
 }

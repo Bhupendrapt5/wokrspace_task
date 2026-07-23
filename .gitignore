@@ -56,5 +56,6 @@ injection.config.dart
 **/google-services.json
 **/GoogleService-Info.plist
 
-# Environment variables
-.env
+# Environment variables (flavor config — gitignored, see .env.example.json)
+.env.dev.json
+.env.prod.json
