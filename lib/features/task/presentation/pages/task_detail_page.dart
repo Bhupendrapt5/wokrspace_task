@@ -3,6 +3,7 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:intl/intl.dart';
 import 'package:team_workspace/core/router/app_router.dart';
+import 'package:team_workspace/core/theme/app_sizes.dart';
 import 'package:team_workspace/features/task/domain/entities/task.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_detail_bloc.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_detail_event.dart';
@@ -74,7 +75,7 @@ class _ErrorView extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(message, textAlign: TextAlign.center),
-        const SizedBox(height: 12),
+        SizedBox(height: AppSizes.md),
         ElevatedButton(
           onPressed: () => context.read<TaskDetailBloc>().add(
             const TaskDetailEvent.retryRequested(),
@@ -95,7 +96,7 @@ class _TaskDetailView extends StatelessWidget {
   Widget build(BuildContext context) {
     final task = state.task;
     return SingleChildScrollView(
-      padding: const EdgeInsets.all(16),
+      padding: EdgeInsets.all(AppSizes.lg),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -111,14 +112,14 @@ class _TaskDetailView extends StatelessWidget {
               PriorityChip(priority: task.priority),
             ],
           ),
-          const SizedBox(height: 16),
+          SizedBox(height: AppSizes.lg),
           Text(task.description, style: Theme.of(context).textTheme.bodyLarge),
-          const SizedBox(height: 24),
+          SizedBox(height: AppSizes.xl),
           _DetailRow(
             label: 'Due date',
             value: DateFormat.yMMMd().format(task.dueDate),
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: AppSizes.md),
           _DetailRow(
             label: 'Assigned to',
             value:
@@ -126,11 +127,11 @@ class _TaskDetailView extends StatelessWidget {
                 task.assignedTo?.email ??
                 'Unassigned',
           ),
-          const SizedBox(height: 12),
+          SizedBox(height: AppSizes.md),
           Row(
             children: [
               SizedBox(
-                width: 96,
+                width: AppSizes.detailLabelWidth,
                 child: Text(
                   'Status',
                   style: Theme.of(context).textTheme.labelLarge,
@@ -139,7 +140,7 @@ class _TaskDetailView extends StatelessWidget {
               StatusChip(status: task.status),
             ],
           ),
-          const SizedBox(height: 32),
+          SizedBox(height: AppSizes.xxl),
           _ActionButton(task: task, isUpdating: state.isUpdating),
         ],
       ),
@@ -158,7 +159,7 @@ class _DetailRow extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
       SizedBox(
-        width: 96,
+        width: AppSizes.detailLabelWidth,
         child: Text(label, style: Theme.of(context).textTheme.labelLarge),
       ),
       Expanded(child: Text(value)),
@@ -174,10 +175,10 @@ class _ActionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const spinner = SizedBox(
-      width: 16,
-      height: 16,
-      child: CircularProgressIndicator(strokeWidth: 2),
+    final spinner = SizedBox(
+      width: AppSizes.indicatorSm,
+      height: AppSizes.indicatorSm,
+      child: const CircularProgressIndicator(strokeWidth: 2),
     );
 
     if (task.status != TaskStatus.completed) {

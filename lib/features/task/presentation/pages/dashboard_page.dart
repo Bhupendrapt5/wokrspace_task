@@ -4,6 +4,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:team_workspace/core/router/app_router.dart';
+import 'package:team_workspace/core/theme/app_sizes.dart';
 import 'package:team_workspace/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:team_workspace/features/auth/presentation/bloc/auth_event.dart';
 import 'package:team_workspace/features/task/domain/entities/task.dart';
@@ -92,7 +93,7 @@ class _DashboardPageState extends State<DashboardPage> {
     body: Column(
       children: [
         Padding(
-          padding: const EdgeInsets.fromLTRB(16, 8, 16, 4),
+          padding: EdgeInsets.fromLTRB(AppSizes.lg, AppSizes.sm, AppSizes.lg, AppSizes.xs),
           child: TextField(
             controller: _searchController,
             onChanged: _onSearchChanged,
@@ -108,73 +109,73 @@ class _DashboardPageState extends State<DashboardPage> {
                       },
                     )
                   : null,
-              contentPadding: const EdgeInsets.symmetric(
-                vertical: 8,
-                horizontal: 16,
+              contentPadding: EdgeInsets.symmetric(
+                vertical: AppSizes.sm,
+                horizontal: AppSizes.lg,
               ),
               border: OutlineInputBorder(
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(AppSizes.radiusMd),
               ),
             ),
           ),
         ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+          padding: EdgeInsets.symmetric(horizontal: AppSizes.lg, vertical: AppSizes.xs),
           child: Row(
             children: [
-              const Text(
+              Text(
                 'Status:',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppSizes.fontSm),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: AppSizes.sm),
               FilterChip(
                 label: const Text('All'),
                 selected: _selectedStatus == null,
                 onSelected: (_) => _onStatusSelected(null),
               ),
-              const SizedBox(width: 4),
+              SizedBox(width: AppSizes.xs),
               FilterChip(
                 label: const Text('Pending'),
                 selected: _selectedStatus == TaskStatus.pending,
                 onSelected: (_) => _onStatusSelected(TaskStatus.pending),
               ),
-              const SizedBox(width: 4),
+              SizedBox(width: AppSizes.xs),
               FilterChip(
                 label: const Text('In Progress'),
                 selected: _selectedStatus == TaskStatus.inProgress,
                 onSelected: (_) => _onStatusSelected(TaskStatus.inProgress),
               ),
-              const SizedBox(width: 4),
+              SizedBox(width: AppSizes.xs),
               FilterChip(
                 label: const Text('Completed'),
                 selected: _selectedStatus == TaskStatus.completed,
                 onSelected: (_) => _onStatusSelected(TaskStatus.completed),
               ),
-              const SizedBox(width: 16),
-              const Text(
+              SizedBox(width: AppSizes.lg),
+              Text(
                 'Priority:',
-                style: TextStyle(fontWeight: FontWeight.bold, fontSize: 12),
+                style: TextStyle(fontWeight: FontWeight.bold, fontSize: AppSizes.fontSm),
               ),
-              const SizedBox(width: 8),
+              SizedBox(width: AppSizes.sm),
               FilterChip(
                 label: const Text('All'),
                 selected: _selectedPriority == null,
                 onSelected: (_) => _onPrioritySelected(null),
               ),
-              const SizedBox(width: 4),
+              SizedBox(width: AppSizes.xs),
               FilterChip(
                 label: const Text('High'),
                 selected: _selectedPriority == Priority.high,
                 onSelected: (_) => _onPrioritySelected(Priority.high),
               ),
-              const SizedBox(width: 4),
+              SizedBox(width: AppSizes.xs),
               FilterChip(
                 label: const Text('Medium'),
                 selected: _selectedPriority == Priority.medium,
                 onSelected: (_) => _onPrioritySelected(Priority.medium),
               ),
-              const SizedBox(width: 4),
+              SizedBox(width: AppSizes.xs),
               FilterChip(
                 label: const Text('Low'),
                 selected: _selectedPriority == Priority.low,
@@ -225,7 +226,7 @@ class _ErrorView extends StatelessWidget {
       mainAxisSize: MainAxisSize.min,
       children: [
         Text(message, textAlign: TextAlign.center),
-        const SizedBox(height: 12),
+        SizedBox(height: AppSizes.md),
         ElevatedButton(
           onPressed: () => context.read<TaskListBloc>().add(
             const TaskListEvent.retryRequested(),
@@ -254,9 +255,9 @@ class _TaskListView extends StatelessWidget {
     child: state.tasks.isEmpty
         ? ListView(
             physics: const AlwaysScrollableScrollPhysics(),
-            children: const [
-              SizedBox(height: 120),
-              Center(child: Text('No tasks found')),
+            children: [
+              SizedBox(height: AppSizes.emptyListTop),
+              const Center(child: Text('No tasks found')),
             ],
           )
         : ListView.builder(
@@ -283,7 +284,7 @@ class _TaskListView extends StatelessWidget {
               }
               if (state.backgroundError != null) {
                 return Padding(
-                  padding: const EdgeInsets.all(16),
+                  padding: EdgeInsets.all(AppSizes.lg),
                   child: Center(
                     child: TextButton(
                       onPressed: () => context.read<TaskListBloc>().add(
@@ -294,9 +295,9 @@ class _TaskListView extends StatelessWidget {
                   ),
                 );
               }
-              return const Padding(
-                padding: EdgeInsets.all(16),
-                child: Center(child: CircularProgressIndicator()),
+              return Padding(
+                padding: EdgeInsets.all(AppSizes.lg),
+                child: const Center(child: CircularProgressIndicator()),
               );
             },
           ),

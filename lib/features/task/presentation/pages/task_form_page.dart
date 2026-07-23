@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
+import 'package:team_workspace/core/theme/app_sizes.dart';
 import 'package:team_workspace/core/widgets/app_text_field.dart';
 import 'package:team_workspace/features/task/domain/entities/task.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_form_bloc.dart';
@@ -90,7 +91,7 @@ class _TaskFormPageState extends State<TaskFormPage> {
         }
       },
       child: SingleChildScrollView(
-        padding: const EdgeInsets.all(16),
+        padding: EdgeInsets.all(AppSizes.lg),
         child: Form(
           key: _formKey,
           child: Column(
@@ -103,7 +104,7 @@ class _TaskFormPageState extends State<TaskFormPage> {
                   TaskFormEvent.titleChanged(value),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: AppSizes.lg),
               AppTextField(
                 controller: _descriptionController,
                 labelText: 'Description *',
@@ -112,19 +113,19 @@ class _TaskFormPageState extends State<TaskFormPage> {
                   TaskFormEvent.descriptionChanged(value),
                 ),
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: AppSizes.lg),
               const Text(
                 'Priority',
                 style: TextStyle(fontWeight: FontWeight.bold),
               ),
-              const SizedBox(height: 8),
+              SizedBox(height: AppSizes.sm),
               BlocBuilder<TaskFormBloc, TaskFormState>(
                 buildWhen: (p, c) => p.priority != c.priority,
                 builder: (context, state) => Row(
                   children: Priority.values
                       .map(
                         (priority) => Padding(
-                          padding: const EdgeInsets.only(right: 8),
+                          padding: EdgeInsets.only(right: AppSizes.sm),
                           child: ChoiceChip(
                             label: Text(priority.name.toUpperCase()),
                             selected: state.priority == priority,
@@ -142,19 +143,19 @@ class _TaskFormPageState extends State<TaskFormPage> {
                 ),
               ),
               if (widget.initialTask != null) ...[
-                const SizedBox(height: 16),
+                SizedBox(height: AppSizes.lg),
                 const Text(
                   'Status',
                   style: TextStyle(fontWeight: FontWeight.bold),
                 ),
-                const SizedBox(height: 8),
+                SizedBox(height: AppSizes.sm),
                 BlocBuilder<TaskFormBloc, TaskFormState>(
                   buildWhen: (p, c) => p.status != c.status,
                   builder: (context, state) => Row(
                     children: TaskStatus.values
                         .map(
                           (status) => Padding(
-                            padding: const EdgeInsets.only(right: 8),
+                            padding: EdgeInsets.only(right: AppSizes.sm),
                             child: ChoiceChip(
                               label: Text(status.name.toUpperCase()),
                               selected: state.status == status,
@@ -172,13 +173,13 @@ class _TaskFormPageState extends State<TaskFormPage> {
                   ),
                 ),
               ],
-              const SizedBox(height: 16),
+              SizedBox(height: AppSizes.lg),
               Row(
                 children: [
                   Expanded(
                     child: Text(
                       'Due Date: ${DateFormat.yMMMd().format(_selectedDate)}',
-                      style: const TextStyle(fontSize: 16),
+                      style: TextStyle(fontSize: AppSizes.fontMd),
                     ),
                   ),
                   TextButton.icon(
@@ -188,7 +189,7 @@ class _TaskFormPageState extends State<TaskFormPage> {
                   ),
                 ],
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: AppSizes.xl),
               BlocBuilder<TaskFormBloc, TaskFormState>(
                 buildWhen: (p, c) => p.isSubmitting != c.isSubmitting,
                 builder: (context, state) => ElevatedButton(
@@ -200,19 +201,19 @@ class _TaskFormPageState extends State<TaskFormPage> {
                           );
                         },
                   style: ElevatedButton.styleFrom(
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+                    padding: EdgeInsets.symmetric(vertical: AppSizes.lg),
                   ),
                   child: state.isSubmitting
-                      ? const SizedBox(
-                          height: 20,
-                          width: 20,
-                          child: CircularProgressIndicator(strokeWidth: 2),
+                      ? SizedBox(
+                          height: AppSizes.indicatorMd,
+                          width: AppSizes.indicatorMd,
+                          child: const CircularProgressIndicator(strokeWidth: 2),
                         )
                       : Text(
                           widget.initialTask != null
                               ? 'Update Task'
                               : 'Create Task',
-                          style: const TextStyle(fontSize: 16),
+                          style: TextStyle(fontSize: AppSizes.fontMd),
                         ),
                 ),
               ),

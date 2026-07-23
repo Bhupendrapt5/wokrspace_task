@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
+import 'package:team_workspace/core/theme/app_sizes.dart';
 import 'package:team_workspace/features/task/domain/entities/task.dart';
 import 'package:team_workspace/features/task/presentation/widgets/priority_chip.dart';
 import 'package:team_workspace/features/task/presentation/widgets/status_chip.dart';
@@ -12,11 +13,11 @@ class TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Card(
-    margin: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+    margin: EdgeInsets.symmetric(horizontal: AppSizes.lg, vertical: AppSizes.chipSpacing),
     child: InkWell(
       onTap: onTap,
       child: Padding(
-        padding: const EdgeInsets.all(12),
+        padding: EdgeInsets.all(AppSizes.md),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -34,14 +35,14 @@ class TaskCard extends StatelessWidget {
                 PriorityChip(priority: task.priority),
               ],
             ),
-            const SizedBox(height: 4),
+            SizedBox(height: AppSizes.xs),
             Text(
               task.description,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               style: Theme.of(context).textTheme.bodyMedium,
             ),
-            const SizedBox(height: 8),
+            SizedBox(height: AppSizes.sm),
             Row(
               mainAxisAlignment: MainAxisAlignment.spaceBetween,
               children: [

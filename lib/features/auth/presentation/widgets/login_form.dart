@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:go_router/go_router.dart';
 import 'package:team_workspace/core/router/app_router.dart';
+import 'package:team_workspace/core/theme/app_sizes.dart';
 import 'package:team_workspace/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:team_workspace/features/auth/presentation/bloc/auth_event.dart';
 import 'package:team_workspace/features/auth/presentation/bloc/auth_state.dart';
@@ -62,21 +63,21 @@ class _LoginFormState extends State<LoginForm> {
                 keyboardType: TextInputType.emailAddress,
                 validator: validateEmail,
               ),
-              const SizedBox(height: 16),
+              SizedBox(height: AppSizes.lg),
               AuthTextField(
                 controller: _passwordController,
                 labelText: 'Password',
                 obscureText: true,
                 validator: validatePassword,
               ),
-              const SizedBox(height: 24),
+              SizedBox(height: AppSizes.xl),
               FilledButton(
                 onPressed: isLoading ? null : _submit,
                 child: isLoading
-                    ? const SizedBox(
-                        height: 16,
-                        width: 16,
-                        child: CircularProgressIndicator(strokeWidth: 2),
+                    ? SizedBox(
+                        height: AppSizes.indicatorSm,
+                        width: AppSizes.indicatorSm,
+                        child: const CircularProgressIndicator(strokeWidth: 2),
                       )
                     : const Text('Log in'),
               ),
