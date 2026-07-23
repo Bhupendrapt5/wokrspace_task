@@ -13,14 +13,15 @@ class App extends StatelessWidget {
   Widget build(BuildContext context) => BlocProvider(
     create: (_) => getIt<AuthBloc>(),
     child: Builder(
-      builder: (context) => ScreenUtilPlusInit(
-        designSize: const Size(390, 844),
-        minTextAdapt: true,
-        splitScreenMode: true,
-        builder: (_, child) => MaterialApp.router(
-          title: AppConfig.appName,
-          debugShowCheckedModeBanner: AppConfig.isDev,
-          routerConfig: buildAppRouter(context.read<AuthBloc>()),
+      builder: (context) => MaterialApp.router(
+        title: AppConfig.appName,
+        debugShowCheckedModeBanner: AppConfig.isDev,
+        routerConfig: buildAppRouter(context.read<AuthBloc>()),
+        builder: (context, child) => ScreenUtilPlusInit(
+          designSize: const Size(390, 844),
+          minTextAdapt: true,
+          splitScreenMode: true,
+          builder: (_, _) => child!,
         ),
       ),
     ),
