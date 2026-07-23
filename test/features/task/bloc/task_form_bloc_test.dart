@@ -29,6 +29,7 @@ void main() {
   );
 
   setUpAll(() {
+    registerFallbackValue(createdTask);
     registerFallbackValue(
       CreateTaskParams(
         title: 'Title',
@@ -71,6 +72,20 @@ void main() {
           bloc.add(const TaskFormEvent.priorityChanged(Priority.high)),
       expect: () => [const TaskFormState.initial(priority: Priority.high)],
     );
+    blocTest<TaskFormBloc, TaskFormState>(
+      'pre-fills state when TaskFormInitialized is added with initialTask',
+      build: buildBloc,
+      act: (bloc) => bloc.add(TaskFormEvent.initialized(createdTask)),
+      expect: () => [
+        TaskFormState.initial(
+          initialTask: createdTask,
+          title: createdTask.title,
+          description: createdTask.description,
+          priority: createdTask.priority,
+          dueDate: createdTask.dueDate,
+        ),
+      ],
+    );
   });
 
   group('TaskFormBloc Submission', () {
@@ -97,7 +112,7 @@ void main() {
     );
 
     blocTest<TaskFormBloc, TaskFormState>(
-      'emits [isSubmitting: true, createdTask: task] on successful submission',
+      'emits [isSubmitting: true, createdTask: task] on successful creation',
       setUp: () => when(
         () => mockCreateTask(any()),
       ).thenAnswer((_) async => Result.success(createdTask)),
@@ -106,6 +121,30 @@ void main() {
         title: 'New Feature',
         description: 'Implement new feature',
         priority: Priority.high,
+      ),
+      act: (bloc) => bloc.add(const TaskFormEvent.submitted()),
+      expect: () => [
+        isA<TaskFormState>().having(
+          (s) => s.isSubmitting,
+          'isSubmitting',
+          true,
+        ),
+        isA<TaskFormState>()
+            .having((s) => s.isSubmitting, 'isSubmitting', false)
+            .having((s) => s.createdTask, 'createdTask', createdTask),
+      ],
+    );
+
+    blocTest<TaskFormBloc, TaskFormState>(
+      'emits [isSubmitting: true, createdTask: updated] on successful update',
+      setUp: () => when(
+        () => mockUpdateTask(any()),
+      ).thenAnswer((_) async => Result.success(createdTask)),
+      build: buildBloc,
+      seed: () => TaskFormState.initial(
+        initialTask: createdTask,
+        title: 'Updated Title',
+        description: 'Updated Description',
       ),
       act: (bloc) => bloc.add(const TaskFormEvent.submitted()),
       expect: () => [
