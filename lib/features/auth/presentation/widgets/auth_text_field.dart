@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:team_workspace/core/widgets/app_text_field.dart';
 
 class AuthTextField extends StatelessWidget {
   const AuthTextField({
@@ -17,14 +18,11 @@ class AuthTextField extends StatelessWidget {
   final TextInputType? keyboardType;
 
   @override
-  Widget build(BuildContext context) => TextFormField(
+  Widget build(BuildContext context) => AppTextField(
     controller: controller,
+    labelText: labelText,
+    validator: validator,
     obscureText: obscureText,
     keyboardType: keyboardType,
-    validator: validator,
-    decoration: InputDecoration(
-      labelText: labelText,
-      border: const OutlineInputBorder(),
-    ),
   );
 }

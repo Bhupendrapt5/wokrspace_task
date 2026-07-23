@@ -10,16 +10,19 @@ import 'package:team_workspace/features/auth/presentation/widgets/login_form.dar
 import 'package:team_workspace/features/auth/presentation/widgets/signup_form.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_detail_bloc.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_detail_event.dart';
+import 'package:team_workspace/features/task/presentation/bloc/task_form_bloc.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_list_bloc.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_list_event.dart';
 import 'package:team_workspace/features/task/presentation/pages/dashboard_page.dart';
 import 'package:team_workspace/features/task/presentation/pages/task_detail_page.dart';
+import 'package:team_workspace/features/task/presentation/pages/task_form_page.dart';
 
 abstract class AppRoutes {
   static const String splash = '/splash';
   static const String login = '/login';
   static const String signUp = '/signup';
   static const String home = '/home';
+  static const String createTask = '/home/create-task';
   static const String taskDetail = '/home/task/:id';
 
   static String taskDetailPath(String id) => '/home/task/$id';
@@ -63,6 +66,13 @@ GoRouter buildAppRouter(AuthBloc authBloc) => GoRouter(
         create: (_) =>
             getIt<TaskListBloc>()..add(const TaskListEvent.started()),
         child: const DashboardPage(),
+      ),
+    ),
+    GoRoute(
+      path: AppRoutes.createTask,
+      builder: (context, state) => BlocProvider(
+        create: (_) => getIt<TaskFormBloc>(),
+        child: const TaskFormPage(),
       ),
     ),
     GoRoute(

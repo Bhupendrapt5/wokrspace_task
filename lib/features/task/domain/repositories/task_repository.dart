@@ -1,6 +1,7 @@
 import 'package:team_workspace/core/pagination/paginated_result.dart';
 import 'package:team_workspace/core/result/result.dart';
 import 'package:team_workspace/features/task/domain/entities/task.dart';
+import 'package:team_workspace/features/task/domain/usecases/create_task_params.dart';
 
 abstract class TaskRepository {
   FutureResult<PaginatedResult<Task>> getTasks({
@@ -16,4 +17,5 @@ abstract class TaskRepository {
     required String id,
     required TaskStatus status,
   });
+  FutureResult<Task> createTask(CreateTaskParams params);
 }

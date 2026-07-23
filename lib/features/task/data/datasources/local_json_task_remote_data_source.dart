@@ -7,9 +7,11 @@ import 'package:injectable/injectable.dart';
 import 'package:team_workspace/core/pagination/paginated_result.dart';
 import 'package:team_workspace/core/result/failure.dart';
 import 'package:team_workspace/core/result/result.dart';
+import 'package:team_workspace/features/auth/data/models/app_user_model.dart';
 import 'package:team_workspace/features/task/data/datasources/task_remote_data_source.dart';
 import 'package:team_workspace/features/task/data/models/task_model.dart';
 import 'package:team_workspace/features/task/domain/entities/task.dart';
+import 'package:team_workspace/features/task/domain/usecases/create_task_params.dart';
 
 @LazySingleton(as: TaskRemoteDataSource)
 class LocalJsonTaskRemoteDataSourceImpl implements TaskRemoteDataSource {
@@ -127,6 +129,38 @@ class LocalJsonTaskRemoteDataSourceImpl implements TaskRemoteDataSource {
       final updated = tasks[index].withStatus(status);
       tasks[index] = updated;
       return Result.success(updated);
+    } on FormatException {
+      return const Result.failure(Failure.server('Malformed task data.'));
+    }
+  }
+
+  @override
+  FutureResult<TaskModel> createTask(CreateTaskParams params) async {
+    try {
+      await Future<void>.delayed(_simulatedDelay);
+
+      if (_random.nextDouble() < _simulatedErrorRate) {
+        return const Result.failure(
+          Failure.network('Unable to reach the server. Please try again.'),
+        );
+      }
+
+      final tasks = await _loadTasks();
+      final newId = (tasks.length + 1).toString();
+      final newModel = TaskModel(
+        id: newId,
+        title: params.title,
+        description: params.description,
+        priority: params.priority.name,
+        dueDate: params.dueDate.toIso8601String(),
+        status: 'pending',
+        assignedTo: params.assignedTo != null
+            ? AppUserModel.fromEntity(params.assignedTo!)
+            : null,
+      );
+
+      tasks.insert(0, newModel);
+      return Result.success(newModel);
     } on FormatException {
       return const Result.failure(Failure.server('Malformed task data.'));
     }
