@@ -18,7 +18,7 @@ void main() {
     title: 'Updated Title',
     description: 'Updated Description',
     priority: Priority.high,
-    dueDate: DateTime(2026, 9, 1),
+    dueDate: DateTime(2026, 9, 2),
     status: TaskStatus.inProgress,
   );
 
