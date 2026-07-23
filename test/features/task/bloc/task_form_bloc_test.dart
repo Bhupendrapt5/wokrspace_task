@@ -7,14 +7,18 @@ import 'package:team_workspace/core/result/result.dart';
 import 'package:team_workspace/features/task/domain/entities/task.dart';
 import 'package:team_workspace/features/task/domain/usecases/create_task.dart';
 import 'package:team_workspace/features/task/domain/usecases/create_task_params.dart';
+import 'package:team_workspace/features/task/domain/usecases/update_task.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_form_bloc.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_form_event.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_form_state.dart';
 
 class MockCreateTask extends Mock implements CreateTask {}
 
+class MockUpdateTask extends Mock implements UpdateTask {}
+
 void main() {
   late MockCreateTask mockCreateTask;
+  late MockUpdateTask mockUpdateTask;
 
   final createdTask = Task(
     id: '99',
@@ -36,9 +40,11 @@ void main() {
 
   setUp(() {
     mockCreateTask = MockCreateTask();
+    mockUpdateTask = MockUpdateTask();
   });
 
-  TaskFormBloc buildBloc() => TaskFormBloc(createTask: mockCreateTask);
+  TaskFormBloc buildBloc() =>
+      TaskFormBloc(createTask: mockCreateTask, updateTask: mockUpdateTask);
 
   group('TaskFormBloc Form Inputs', () {
     blocTest<TaskFormBloc, TaskFormState>(
