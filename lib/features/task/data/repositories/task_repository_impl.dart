@@ -30,4 +30,17 @@ class TaskRepositoryImpl implements TaskRepository {
       failure: Result.failure,
     );
   }
+
+  @override
+  FutureResult<Task> getTaskById(String id) {
+    throw UnimplementedError();
+  }
+
+  @override
+  FutureResult<Task> updateTaskStatus({
+    required String id,
+    required TaskStatus status,
+  }) {
+    throw UnimplementedError();
+  }
 }

@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:team_workspace/core/entities/app_user.dart';
 
 part 'task.freezed.dart';
 
@@ -15,5 +16,6 @@ abstract class Task with _$Task {
     required Priority priority,
     required DateTime dueDate,
     @Default(TaskStatus.pending) TaskStatus status,
+    AppUser? assignedTo,
   }) = _Task;
 }

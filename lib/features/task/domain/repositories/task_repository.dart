@@ -7,4 +7,10 @@ abstract class TaskRepository {
     required int page,
     required int pageSize,
   });
+
+  FutureResult<Task> getTaskById(String id);
+  FutureResult<Task> updateTaskStatus({
+    required String id,
+    required TaskStatus status,
+  });
 }
