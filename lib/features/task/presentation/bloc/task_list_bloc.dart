@@ -19,11 +19,17 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState> {
     on<TaskListNextPageRequested>(_onNextPageRequested);
     on<TaskListRetryRequested>(_onRetryRequested);
     on<TaskListTaskUpdated>(_onTaskUpdated);
+    on<TaskListSearchQueryChanged>(_onSearchQueryChanged);
+    on<TaskListStatusFilterChanged>(_onStatusFilterChanged);
+    on<TaskListPriorityFilterChanged>(_onPriorityFilterChanged);
   }
 
   static const _pageSize = 10;
 
   final GetTasks _getTasks;
+  String? _searchQuery;
+  TaskStatus? _statusFilter;
+  Priority? _priorityFilter;
   _PendingOperation? _lastFailedOperation;
 
   Future<void> _onStarted(
@@ -50,11 +56,20 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState> {
         tasks: baseTasks,
         hasReachedMax: baseHasReachedMax,
         isRefreshing: true,
+        searchQuery: _searchQuery,
+        statusFilter: _statusFilter,
+        priorityFilter: _priorityFilter,
       ),
     );
 
     final result = await _getTasks(
-      const GetTasksParams(page: 1, pageSize: _pageSize),
+      GetTasksParams(
+        page: 1,
+        pageSize: _pageSize,
+        searchQuery: _searchQuery,
+        statusFilter: _statusFilter,
+        priorityFilter: _priorityFilter,
+      ),
     );
 
     switch (result) {
@@ -64,6 +79,9 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState> {
           TaskListState.loaded(
             tasks: data.items,
             hasReachedMax: data.hasReachedMax,
+            searchQuery: _searchQuery,
+            statusFilter: _statusFilter,
+            priorityFilter: _priorityFilter,
           ),
         );
       case ResultFailure(:final failure):
@@ -73,6 +91,9 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState> {
             tasks: baseTasks,
             hasReachedMax: baseHasReachedMax,
             backgroundError: failure.message,
+            searchQuery: _searchQuery,
+            statusFilter: _statusFilter,
+            priorityFilter: _priorityFilter,
           ),
         );
     }
@@ -94,7 +115,13 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState> {
 
     final nextPage = (loaded.tasks.length ~/ _pageSize) + 1;
     final result = await _getTasks(
-      GetTasksParams(page: nextPage, pageSize: _pageSize),
+      GetTasksParams(
+        page: nextPage,
+        pageSize: _pageSize,
+        searchQuery: _searchQuery,
+        statusFilter: _statusFilter,
+        priorityFilter: _priorityFilter,
+      ),
     );
 
     final latest = state;
@@ -148,7 +175,13 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState> {
 
   Future<void> _fetchFirstPage(Emitter<TaskListState> emit) async {
     final result = await _getTasks(
-      const GetTasksParams(page: 1, pageSize: _pageSize),
+      GetTasksParams(
+        page: 1,
+        pageSize: _pageSize,
+        searchQuery: _searchQuery,
+        statusFilter: _statusFilter,
+        priorityFilter: _priorityFilter,
+      ),
     );
     switch (result) {
       case Success(:final data):
@@ -157,6 +190,9 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState> {
           TaskListState.loaded(
             tasks: data.items,
             hasReachedMax: data.hasReachedMax,
+            searchQuery: _searchQuery,
+            statusFilter: _statusFilter,
+            priorityFilter: _priorityFilter,
           ),
         );
       case ResultFailure(:final failure):
@@ -177,5 +213,32 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState> {
         ],
       ),
     );
+  }
+
+  Future<void> _onSearchQueryChanged(
+    TaskListSearchQueryChanged event,
+    Emitter<TaskListState> emit,
+  ) async {
+    _searchQuery = event.query.trim().isEmpty ? null : event.query;
+    emit(const TaskListState.loading());
+    await _fetchFirstPage(emit);
+  }
+
+  Future<void> _onStatusFilterChanged(
+    TaskListStatusFilterChanged event,
+    Emitter<TaskListState> emit,
+  ) async {
+    _statusFilter = event.status;
+    emit(const TaskListState.loading());
+    await _fetchFirstPage(emit);
+  }
+
+  Future<void> _onPriorityFilterChanged(
+    TaskListPriorityFilterChanged event,
+    Emitter<TaskListState> emit,
+  ) async {
+    _priorityFilter = event.priority;
+    emit(const TaskListState.loading());
+    await _fetchFirstPage(emit);
   }
 }
