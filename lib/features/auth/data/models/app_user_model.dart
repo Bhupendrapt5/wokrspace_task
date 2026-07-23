@@ -19,6 +19,12 @@ abstract class AppUserModel with _$AppUserModel {
     displayName: user.displayName,
   );
 
+  factory AppUserModel.fromEntity(AppUser user) => AppUserModel(
+    id: user.id,
+    email: user.email,
+    displayName: user.displayName,
+  );
+
   factory AppUserModel.fromJson(Map<String, dynamic> json) =>
       _$AppUserModelFromJson(json);
 

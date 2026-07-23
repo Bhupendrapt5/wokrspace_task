@@ -5,6 +5,7 @@ import 'package:team_workspace/core/result/result.dart';
 import 'package:team_workspace/features/task/data/datasources/task_remote_data_source.dart';
 import 'package:team_workspace/features/task/domain/entities/task.dart';
 import 'package:team_workspace/features/task/domain/repositories/task_repository.dart';
+import 'package:team_workspace/features/task/domain/usecases/create_task_params.dart';
 
 @LazySingleton(as: TaskRepository)
 class TaskRepositoryImpl implements TaskRepository {
@@ -55,6 +56,15 @@ class TaskRepositoryImpl implements TaskRepository {
       id: id,
       status: status,
     );
+    return result.when(
+      success: (data) => Result.success(data.toEntity()),
+      failure: Result.failure,
+    );
+  }
+
+  @override
+  FutureResult<Task> createTask(CreateTaskParams params) async {
+    final result = await _remoteDataSource.createTask(params);
     return result.when(
       success: (data) => Result.success(data.toEntity()),
       failure: Result.failure,
