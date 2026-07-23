@@ -1,6 +1,8 @@
 import 'package:flutter/material.dart';
 import 'package:intl/intl.dart';
 import 'package:team_workspace/features/task/domain/entities/task.dart';
+import 'package:team_workspace/features/task/presentation/widgets/priority_chip.dart';
+import 'package:team_workspace/features/task/presentation/widgets/status_chip.dart';
 
 class TaskCard extends StatelessWidget {
   const TaskCard({required this.task, this.onTap, super.key});
@@ -29,7 +31,7 @@ class TaskCard extends StatelessWidget {
                     overflow: TextOverflow.ellipsis,
                   ),
                 ),
-                _PriorityChip(priority: task.priority),
+                PriorityChip(priority: task.priority),
               ],
             ),
             const SizedBox(height: 4),
@@ -47,7 +49,7 @@ class TaskCard extends StatelessWidget {
                   DateFormat.yMMMd().format(task.dueDate),
                   style: Theme.of(context).textTheme.bodySmall,
                 ),
-                _StatusChip(status: task.status),
+                StatusChip(status: task.status),
               ],
             ),
           ],
@@ -55,41 +57,4 @@ class TaskCard extends StatelessWidget {
       ),
     ),
   );
-}
-
-class _PriorityChip extends StatelessWidget {
-  const _PriorityChip({required this.priority});
-
-  final Priority priority;
-
-  @override
-  Widget build(BuildContext context) {
-    final (color, label) = switch (priority) {
-      Priority.low => (Colors.green, 'Low'),
-      Priority.medium => (Colors.orange, 'Medium'),
-      Priority.high => (Colors.red, 'High'),
-    };
-    return Chip(
-      label: Text(label),
-      backgroundColor: color.withValues(alpha: 0.15),
-      labelStyle: TextStyle(color: color),
-      visualDensity: VisualDensity.compact,
-    );
-  }
-}
-
-class _StatusChip extends StatelessWidget {
-  const _StatusChip({required this.status});
-
-  final TaskStatus status;
-
-  @override
-  Widget build(BuildContext context) {
-    final label = switch (status) {
-      TaskStatus.pending => 'Pending',
-      TaskStatus.inProgress => 'In Progress',
-      TaskStatus.completed => 'Completed',
-    };
-    return Chip(label: Text(label), visualDensity: VisualDensity.compact);
-  }
 }
