@@ -200,6 +200,17 @@ class _DashboardPageState extends State<DashboardPage> {
         ),
       ],
     ),
+    floatingActionButton: FloatingActionButton(
+      child: const Icon(Icons.add),
+      onPressed: () async {
+        final created = await context.push<Task>(AppRoutes.createTask);
+        if (created != null && context.mounted) {
+          context.read<TaskListBloc>().add(
+            const TaskListEvent.refreshRequested(),
+          );
+        }
+      },
+    ),
   );
 }
 
