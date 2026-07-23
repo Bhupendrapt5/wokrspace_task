@@ -1,7 +1,10 @@
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:go_router/go_router.dart';
+import 'package:team_workspace/core/router/app_router.dart';
 import 'package:team_workspace/features/auth/presentation/bloc/auth_bloc.dart';
 import 'package:team_workspace/features/auth/presentation/bloc/auth_event.dart';
+import 'package:team_workspace/features/task/domain/entities/task.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_list_bloc.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_list_event.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_list_state.dart';
@@ -117,7 +120,19 @@ class _TaskListView extends StatelessWidget {
                 (state.hasReachedMax && state.backgroundError == null ? 0 : 1),
             itemBuilder: (context, index) {
               if (index < state.tasks.length) {
-                return TaskCard(task: state.tasks[index]);
+                final task = state.tasks[index];
+                final taskListBloc = context.read<TaskListBloc>();
+                return TaskCard(
+                  task: task,
+                  onTap: () async {
+                    final updated = await context.push<Task>(
+                      AppRoutes.taskDetailPath(task.id),
+                    );
+                    if (updated != null) {
+                      taskListBloc.add(TaskListEvent.taskUpdated(updated));
+                    }
+                  },
+                );
               }
               if (state.backgroundError != null) {
                 return Padding(

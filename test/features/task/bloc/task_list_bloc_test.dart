@@ -190,4 +190,39 @@ void main() {
       ],
     );
   });
+
+  group('TaskListTaskUpdated', () {
+    blocTest<TaskListBloc, TaskListState>(
+      'replaces the matching task while loaded',
+      build: buildBloc,
+      seed: () =>
+          TaskListState.loaded(tasks: pageOneTasks, hasReachedMax: false),
+      act: (bloc) => bloc.add(
+        TaskListEvent.taskUpdated(
+          pageOneTasks.first.copyWith(status: TaskStatus.completed),
+        ),
+      ),
+      expect: () => [
+        TaskListState.loaded(
+          tasks: [
+            pageOneTasks.first.copyWith(status: TaskStatus.completed),
+            pageOneTasks[1],
+          ],
+          hasReachedMax: false,
+        ),
+      ],
+    );
+
+    blocTest<TaskListBloc, TaskListState>(
+      'does nothing when the state is not loaded',
+      build: buildBloc,
+      seed: () => const TaskListState.loading(),
+      act: (bloc) => bloc.add(
+        TaskListEvent.taskUpdated(
+          pageOneTasks.first.copyWith(status: TaskStatus.completed),
+        ),
+      ),
+      expect: () => <TaskListState>[],
+    );
+  });
 }

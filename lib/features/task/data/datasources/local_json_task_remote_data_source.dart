@@ -9,6 +9,7 @@ import 'package:team_workspace/core/result/failure.dart';
 import 'package:team_workspace/core/result/result.dart';
 import 'package:team_workspace/features/task/data/datasources/task_remote_data_source.dart';
 import 'package:team_workspace/features/task/data/models/task_model.dart';
+import 'package:team_workspace/features/task/domain/entities/task.dart';
 
 @LazySingleton(as: TaskRemoteDataSource)
 class LocalJsonTaskRemoteDataSourceImpl implements TaskRemoteDataSource {
@@ -50,6 +51,57 @@ class LocalJsonTaskRemoteDataSourceImpl implements TaskRemoteDataSource {
           hasReachedMax: end >= tasks.length,
         ),
       );
+    } on FormatException {
+      return const Result.failure(Failure.server('Malformed task data.'));
+    }
+  }
+
+  @override
+  FutureResult<TaskModel> getTaskById(String id) async {
+    try {
+      await Future<void>.delayed(_simulatedDelay);
+
+      if (_random.nextDouble() < _simulatedErrorRate) {
+        return const Result.failure(
+          Failure.network('Unable to reach the server. Please try again.'),
+        );
+      }
+
+      final tasks = await _loadTasks();
+      final index = tasks.indexWhere((task) => task.id == id);
+      if (index == -1) {
+        return const Result.failure(Failure.server('Task not found.'));
+      }
+
+      return Result.success(tasks[index]);
+    } on FormatException {
+      return const Result.failure(Failure.server('Malformed task data.'));
+    }
+  }
+
+  @override
+  FutureResult<TaskModel> updateTaskStatus({
+    required String id,
+    required TaskStatus status,
+  }) async {
+    try {
+      await Future<void>.delayed(_simulatedDelay);
+
+      if (_random.nextDouble() < _simulatedErrorRate) {
+        return const Result.failure(
+          Failure.network('Unable to reach the server. Please try again.'),
+        );
+      }
+
+      final tasks = await _loadTasks();
+      final index = tasks.indexWhere((task) => task.id == id);
+      if (index == -1) {
+        return const Result.failure(Failure.server('Task not found.'));
+      }
+
+      final updated = tasks[index].withStatus(status);
+      tasks[index] = updated;
+      return Result.success(updated);
     } on FormatException {
       return const Result.failure(Failure.server('Malformed task data.'));
     }

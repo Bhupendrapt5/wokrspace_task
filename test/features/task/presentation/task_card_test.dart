@@ -32,4 +32,20 @@ void main() {
     expect(find.text('In Progress'), findsOneWidget);
     expect(find.text(DateFormat.yMMMd().format(task.dueDate)), findsOneWidget);
   });
+
+  testWidgets('invokes onTap when tapped', (tester) async {
+    var tapped = false;
+
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TaskCard(task: task, onTap: () => tapped = true),
+        ),
+      ),
+    );
+
+    await tester.tap(find.byType(TaskCard));
+
+    expect(tapped, isTrue);
+  });
 }

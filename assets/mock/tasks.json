@@ -5,7 +5,12 @@
     "description": "Add GitHub Actions workflow for analyze + test",
     "priority": "high",
     "dueDate": "2026-07-25T00:00:00.000Z",
-    "status": "in_progress"
+    "status": "in_progress",
+    "assignedTo": {
+      "id": "user-1",
+      "email": "alice@example.com",
+      "displayName": "Alice Johnson"
+    }
   },
   {
     "id": "2",

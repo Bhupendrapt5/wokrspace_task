@@ -1,4 +1,5 @@
 import 'package:freezed_annotation/freezed_annotation.dart';
+import 'package:team_workspace/features/task/domain/entities/task.dart';
 
 part 'task_list_event.freezed.dart';
 
@@ -8,4 +9,5 @@ sealed class TaskListEvent with _$TaskListEvent {
   const factory TaskListEvent.refreshRequested() = TaskListRefreshRequested;
   const factory TaskListEvent.nextPageRequested() = TaskListNextPageRequested;
   const factory TaskListEvent.retryRequested() = TaskListRetryRequested;
+  const factory TaskListEvent.taskUpdated(Task task) = TaskListTaskUpdated;
 }
