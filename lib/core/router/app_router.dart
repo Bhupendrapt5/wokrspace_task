@@ -8,6 +8,7 @@ import 'package:team_workspace/features/auth/presentation/pages/auth_page.dart';
 import 'package:team_workspace/features/auth/presentation/pages/splash_page.dart';
 import 'package:team_workspace/features/auth/presentation/widgets/login_form.dart';
 import 'package:team_workspace/features/auth/presentation/widgets/signup_form.dart';
+import 'package:team_workspace/features/task/domain/entities/task.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_detail_bloc.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_detail_event.dart';
 import 'package:team_workspace/features/task/presentation/bloc/task_form_bloc.dart';
@@ -72,7 +73,7 @@ GoRouter buildAppRouter(AuthBloc authBloc) => GoRouter(
       path: AppRoutes.createTask,
       builder: (context, state) => BlocProvider(
         create: (_) => getIt<TaskFormBloc>(),
-        child: const TaskFormPage(),
+        child: TaskFormPage(initialTask: state.extra as Task?),
       ),
     ),
     GoRoute(

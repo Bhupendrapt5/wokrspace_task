@@ -10,5 +10,6 @@ sealed class TaskDetailEvent with _$TaskDetailEvent {
       TaskDetailMarkCompletedRequested;
   const factory TaskDetailEvent.reopenRequested(TaskStatus targetStatus) =
       TaskDetailReopenRequested;
+  const factory TaskDetailEvent.taskUpdated(Task task) = TaskDetailTaskUpdated;
   const factory TaskDetailEvent.retryRequested() = TaskDetailRetryRequested;
 }
