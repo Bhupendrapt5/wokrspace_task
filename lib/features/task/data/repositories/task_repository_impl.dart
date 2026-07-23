@@ -3,6 +3,7 @@ import 'package:injectable/injectable.dart';
 import 'package:team_workspace/core/pagination/paginated_result.dart';
 import 'package:team_workspace/core/result/result.dart';
 import 'package:team_workspace/features/auth/data/models/app_user_model.dart';
+import 'package:team_workspace/features/task/data/datasources/task_local_data_source.dart';
 import 'package:team_workspace/features/task/data/datasources/task_remote_data_source.dart';
 import 'package:team_workspace/features/task/data/models/task_model.dart';
 import 'package:team_workspace/features/task/domain/entities/task.dart';
@@ -11,8 +12,9 @@ import 'package:team_workspace/features/task/domain/usecases/create_task_params.
 
 @LazySingleton(as: TaskRepository)
 class TaskRepositoryImpl implements TaskRepository {
-  TaskRepositoryImpl(this._remoteDataSource);
+  TaskRepositoryImpl(this._remoteDataSource, this._localDataSource);
   final TaskRemoteDataSource _remoteDataSource;
+  final TaskLocalDataSource _localDataSource;
 
   @override
   FutureResult<PaginatedResult<Task>> getTasks({
@@ -30,13 +32,31 @@ class TaskRepositoryImpl implements TaskRepository {
       priorityFilter: priorityFilter,
     );
     return result.when(
-      success: (data) => Result.success(
-        PaginatedResult(
-          items: data.items.map((model) => model.toEntity()).toList(),
-          hasReachedMax: data.hasReachedMax,
-        ),
-      ),
-      failure: Result.failure,
+      success: (data) async {
+        if (page == 1) {
+          await _localDataSource.cacheTasks(data.items);
+        }
+        return Result.success(
+          PaginatedResult(
+            items: data.items.map((model) => model.toEntity()).toList(),
+            hasReachedMax: data.hasReachedMax,
+          ),
+        );
+      },
+      failure: (failure) async {
+        if (page == 1) {
+          final cached = await _localDataSource.getCachedTasks();
+          if (cached.isNotEmpty) {
+            return Result.success(
+              PaginatedResult(
+                items: cached.map((model) => model.toEntity()).toList(),
+                hasReachedMax: true,
+              ),
+            );
+          }
+        }
+        return Result.failure(failure);
+      },
     );
   }
 
@@ -59,7 +79,10 @@ class TaskRepositoryImpl implements TaskRepository {
       status: status,
     );
     return result.when(
-      success: (data) => Result.success(data.toEntity()),
+      success: (data) async {
+        await _localDataSource.saveTask(data);
+        return Result.success(data.toEntity());
+      },
       failure: Result.failure,
     );
   }
@@ -68,7 +91,10 @@ class TaskRepositoryImpl implements TaskRepository {
   FutureResult<Task> createTask(CreateTaskParams params) async {
     final result = await _remoteDataSource.createTask(params);
     return result.when(
-      success: (data) => Result.success(data.toEntity()),
+      success: (data) async {
+        await _localDataSource.saveTask(data);
+        return Result.success(data.toEntity());
+      },
       failure: Result.failure,
     );
   }
@@ -88,7 +114,10 @@ class TaskRepositoryImpl implements TaskRepository {
     );
     final result = await _remoteDataSource.updateTask(model);
     return result.when(
-      success: (data) => Result.success(data.toEntity()),
+      success: (data) async {
+        await _localDataSource.saveTask(data);
+        return Result.success(data.toEntity());
+      },
       failure: Result.failure,
     );
   }
