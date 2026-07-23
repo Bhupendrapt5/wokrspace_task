@@ -199,6 +199,51 @@ Each layer depends only inward: presentation → domain ← data. BLoCs call use
 
 ---
 
+## CI/CD
+
+The project uses **GitHub Actions** with two jobs defined in `.github/workflows/main.yml`.
+
+### Pipeline
+
+```
+push / PR to main
+       │
+       ▼
+┌─────────────────────┐
+│   analyze + test    │  format check → codegen → analyze → test
+└─────────────────────┘
+
+manual workflow_dispatch
+       │
+       ▼
+┌─────────────────────┐
+│   build android     │  inject google-services.json → codegen → build APK
+└─────────────────────┘
+```
+
+**Job 1 — Analyze and Test** *(runs on every push and PR to `main`)*
+- Installs dependencies and runs code generation (`build_runner`)
+- Enforces formatting — a non-formatted file fails the build
+- Runs `flutter analyze` and the full test suite
+
+**Job 2 — Build Android APK** *(manual trigger only — Actions → Run workflow)*
+- Only runs when manually dispatched via `workflow_dispatch`, not on every push
+- Injects `google-services.json` from the `GOOGLE_SERVICES_JSON` repository secret (base64-encoded)
+- Falls back to a mock `google-services.json` if the secret is not set, so the build still succeeds in forks
+- Builds a debug APK to verify the project compiles end-to-end
+
+### Setting up the secret
+
+To enable real Firebase credentials in CI:
+
+1. Base64-encode your `google-services.json`:
+   ```bash
+   base64 -i android/app/google-services.json
+   ```
+2. Add the output as a repository secret named `GOOGLE_SERVICES_JSON` in **Settings → Secrets and variables → Actions**
+
+---
+
 ## Why Freezed + Hive instead of Equatable alone
 
 ### Freezed over Equatable
