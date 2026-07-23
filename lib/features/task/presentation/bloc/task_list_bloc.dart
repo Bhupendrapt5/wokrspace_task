@@ -18,6 +18,7 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState> {
     on<TaskListRefreshRequested>(_onRefreshRequested);
     on<TaskListNextPageRequested>(_onNextPageRequested);
     on<TaskListRetryRequested>(_onRetryRequested);
+    on<TaskListTaskUpdated>(_onTaskUpdated);
   }
 
   static const _pageSize = 10;
@@ -161,5 +162,20 @@ class TaskListBloc extends Bloc<TaskListEvent, TaskListState> {
       case ResultFailure(:final failure):
         emit(TaskListState.error(failure.message));
     }
+  }
+
+  void _onTaskUpdated(TaskListTaskUpdated event, Emitter<TaskListState> emit) {
+    final current = state;
+    if (current is! TaskListLoaded) {
+      return;
+    }
+    emit(
+      current.copyWith(
+        tasks: [
+          for (final task in current.tasks)
+            if (task.id == event.task.id) event.task else task,
+        ],
+      ),
+    );
   }
 }
